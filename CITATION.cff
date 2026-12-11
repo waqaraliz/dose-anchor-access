@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "Measured-dose access in transcriptomic dose-prediction benchmarks: analysis code"
+type: software
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-11"
+authors:
+  - family-names: Ali
+    given-names: Waqar
+    affiliation: "Shanghai Jiao Tong University"
+  - family-names: Jan
+    given-names: Syed Mansoor
+    affiliation: "Shanghai Jiao Tong University"
+  - family-names: Rizwan
+    given-names: Muhammad
+    affiliation: "Shanghai Jiao Tong University"
+  - family-names: Imran
+    given-names: Muhammad
+    affiliation: "Shanghai Jiao Tong University"
+  - family-names: Li
+    given-names: Jiayi
+    affiliation: "Shanghai Jiao Tong University"
+  - family-names: Ma
+    given-names: Wenji
+    affiliation: "Shanghai Jiao Tong University School of Medicine"
+  - family-names: Wei
+    given-names: Dongqing
+    affiliation: "Shanghai Jiao Tong University"
+    email: dqwei@sjtu.edu.cn
+keywords:
+  - dose interpolation
+  - chemical perturbation screens
+  - single-cell transcriptomics
+  - benchmarking
+  - perturbation prediction
+preferred-citation:
+  type: article
+  title: "Access to nearby measured doses reduces interpolation error in transcriptomic dose-prediction benchmarks"
+  authors:
+    - family-names: Ali
+      given-names: Waqar
+    - family-names: Jan
+      given-names: Syed Mansoor
+    - family-names: Rizwan
+      given-names: Muhammad
+    - family-names: Imran
+      given-names: Muhammad
+    - family-names: Li
+      given-names: Jiayi
+    - family-names: Ma
+      given-names: Wenji
+    - family-names: Wei
+      given-names: Dongqing

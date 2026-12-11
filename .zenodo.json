@@ -1,0 +1,56 @@
+{
+  "title": "Measured-dose access in transcriptomic dose-prediction benchmarks: analysis code",
+  "upload_type": "software",
+  "description": "Analysis code for the article 'Access to nearby measured doses reduces interpolation error in transcriptomic dose-prediction benchmarks'. The code recomputes all reported scores from two public chemical perturbation screens (GEO GSM7056151 and GSE176150), the bootstrap intervals, the additional analyses and all main and supplementary figures.",
+  "creators": [
+    {
+      "name": "Ali, Waqar",
+      "affiliation": "Shanghai Jiao Tong University"
+    },
+    {
+      "name": "Jan, Syed Mansoor",
+      "affiliation": "Shanghai Jiao Tong University"
+    },
+    {
+      "name": "Rizwan, Muhammad",
+      "affiliation": "Shanghai Jiao Tong University"
+    },
+    {
+      "name": "Imran, Muhammad",
+      "affiliation": "Shanghai Jiao Tong University"
+    },
+    {
+      "name": "Li, Jiayi",
+      "affiliation": "Shanghai Jiao Tong University"
+    },
+    {
+      "name": "Ma, Wenji",
+      "affiliation": "Shanghai Jiao Tong University School of Medicine"
+    },
+    {
+      "name": "Wei, Dongqing",
+      "affiliation": "Shanghai Jiao Tong University"
+    }
+  ],
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "dose interpolation",
+    "chemical perturbation screens",
+    "single-cell transcriptomics",
+    "benchmarking",
+    "perturbation prediction"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE225775",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176150",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    }
+  ]
+}

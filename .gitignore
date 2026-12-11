@@ -1,0 +1,6 @@
+data/
+results/
+figures/output/
+__pycache__/
+*.pyc
+.DS_Store

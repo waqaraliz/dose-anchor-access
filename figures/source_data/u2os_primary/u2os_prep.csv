@@ -1,0 +1,4 @@
+﻿batch,method,reference,complete_drugs,planned_drugs,queries_per_drug,primary_completeness,summary_scope,nearest_mean_mse,endpoints_mean_mse,nearest_minus_endpoints,nearest_over_endpoints,drug_lower,drug_higher,ties
+1,concentration_linear,drug_matched,14,14,6,complete,COMPLETE_FIXED_PANEL,1.815656835466729e-09,4.79337516416519e-09,-2.9777183286984612e-09,0.37878462946952374,11,3,0
+2,concentration_linear,drug_matched,14,14,6,complete,COMPLETE_FIXED_PANEL,1.162745538747216e-09,3.96552275123206e-09,-2.8027772124848434e-09,0.2932136849765795,10,4,0
+3,concentration_linear,drug_matched,14,14,6,complete,COMPLETE_FIXED_PANEL,1.1273687028608552e-09,3.3544381523006983e-09,-2.227069449439843e-09,0.33608272136054446,12,2,0

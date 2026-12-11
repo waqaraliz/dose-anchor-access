@@ -1,0 +1,7 @@
+﻿Query (micromolar),Affine rule,Common / planned labels,Nearest MSE,Endpoint MSE,Vehicle MSE,Mean reduction (%),Nearest lower / higher
+0.1,Anchor mean,123 / 132,3.232811,6.919320,7.737512,53.278,80 / 43
+0.1,Concentration linear,123 / 132,3.344986,3.631012,7.737512,7.877,88 / 35
+0.1,Log linear,123 / 132,3.232811,4.679171,7.737512,30.911,74 / 49
+1,Anchor mean,123 / 132,8.497564,8.660733,9.756694,1.884,60 / 63
+1,Concentration linear,123 / 132,5.721763,6.084001,9.756694,5.954,65 / 58
+1,Log linear,123 / 132,8.497564,11.698842,9.756694,27.364,76 / 47

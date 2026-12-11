@@ -1,0 +1,68 @@
+{
+  "protocol_id": "GSE176150_INDEPENDENT_CULTURE_BATCH_ANCHOR_REPLICATION_V2_20261117",
+  "status": "FROZEN_BEFORE_EXPRESSION_ACQUISITION",
+  "frozen_utc": "2026-11-17T12:56:49.983961+00:00",
+  "user_scope": "Continue toward independent biological confirmation using public data only; no metadata requests; all1354held closed",
+  "new_scope": "Select source-qualified GSE176150 U2OS eight-dose screen, distinct from prior GSM7056151 scope. Conditional admission of9pinned author RData plate files only; stage transitions require separate root records. Prior consumed attempts and all1354 held exclusions remain.",
+  "scientific_question": "Do nearest rather than global endpoint anchors lower submitted-bulk-composition mean squared error for concentration-linear interpolation in each independently prepared U2OS culture batch?",
+  "primary_rule": "concentration_linear; chosen using prior GSM7056151 evidence, before any new U2OS expression bytes; source selection/exposure disclosed",
+  "secondary_rules": [
+    "anchor_mean",
+    "log_linear"
+  ],
+  "source_design": "Three author-reported independent U2OS batches prepared on different days;3plates/batch;3technical wells/drug/dose/plate. Conditional on reported independence, batch is biological experimental unit; no donors.",
+  "doses_uM": [
+    "0.00318",
+    "0.01004",
+    "0.03174",
+    "0.10029",
+    "0.31691",
+    "1.00144",
+    "3.16456",
+    "10"
+  ],
+  "queries": [
+    "0.01004",
+    "0.03174",
+    "0.10029",
+    "0.31691",
+    "1.00144",
+    "3.16456"
+  ],
+  "nearest": "Adjacent measured concentrations surrounding each query",
+  "endpoints": "Lowest and highest measured concentration for all queries",
+  "feature_policy": "Preserve full submitted non-ERCC row identifiers; exclude only IDs containing literal ERCC- as author source; no expression selection/log/TMM/gene mapping. Unique nonempty IDs required; canonical sort full strings as static author code, and require identical nonERCC ID sets across all9plates. Otherwise STOP, no union/imputation.",
+  "counts": "UMI_decode object must be a named two-dimensional matrix of finite nonnegative integer counts, with exact explicit author metadata well joins. No heuristic prefixing, barcode repair or alias inference.",
+  "well_policy": "Only3240 metadata wells admitted. Other matrix columns disclosed and excluded. Positive nonERCC library wells divided by own library sum. Zero-library wells unavailable and disclosed; no high/low UMI or DEG/activity threshold.",
+  "aggregation": "For each plate\u00d7drug\u00d7dose and vehicle, equal mean over positive-library annotated wells (at least1); then equal mean across all3plates for each batch\u00d7drug\u00d7dose. All3plate means required or group unsupported. Expected3treatedwell/plate and24DMSO/plate retained; do not use author bestDMSO, active-drug or batch correction filters.",
+  "models": "Three fixed affine formulas. high weight .5, (q-lo)/(hi-lo), or ln(q/lo)/ln(hi/lo), respectively. No fit/checkpoint/training.",
+  "references": "Drug-matched and equal-weight other-drug means excluding target, with fixed pools complete for all8doses and all3batches by group support only. Target vehicle separately. Background reference consumes only same-batch anchor doses. No chemical features or claimed identity of internal compounds.",
+  "primary_endpoint": "MSE across all submitted nonERCC features. Same-batch drug-matched nearest/endpoints concentration-linear policy difference; common support requires bothpolicies for all3rules and bothreferences plus vehicle in all3batches for a drug/query key. Equal weight sixqueries within eachdrug, then equal14drug weight within eachbatch. A drug requires all6queries for primary aggregate; no partial-query weighting. Disclose absent slots, perbatch and perdrug values, and loss of full support.",
+  "primary_unit": "3 batch-level paired contrasts, conditional on source-reported independent preparations. Report each batch, mean and ratios. Original studies never pooled numerically with bulk errors. No biological n inferred from features, drugs, wells, plates or cells.",
+  "inference": "Directional replication only; no meaningful biological effect margin or population-level power established. If all3batch contrasts are supported, exact one-sided sign tail for nearest improvement (ties/non-improvements count as no improvement) is reported; minimum possible p=0.125, so conventional0.05 significance is impossible. No CI/t-tests/cell-bootstrap or selection of favorable secondarystrata. This cannot alone establish powered independent biological confirmation.",
+  "auxiliary": "Same-batch other-drug and vehicle reference comparisons, all3rules/all6queries/all3batches; alladverse and missingresults retained. No crossbatchtransfer score in V1 (separate question).",
+  "claim_limits": [
+    "Independent experimental replication within one reported U2OS culture line only",
+    "No direct named-drug/GSM7056151 glial biology confirmation; no exact-name compound overlap",
+    "Bulk well endpoint differs from arithmetic mean of single-cell fractions",
+    "No learned DoseFlow qualification, mechanistic specificity or broad generalization",
+    "Historical local/collaborator exposure unknown; published narrative read, not certified untouched"
+  ],
+  "structural_gate": "Separate bounded schema preflight required before full reduction/scoring. Generic shape/IDs/well joins/count type only; no losses or target/query summaries.",
+  "resources": {
+    "cpu": 1,
+    "memory_bytes": 536870912,
+    "acquisition_wall_seconds": 900,
+    "structural_wall_seconds": 600,
+    "analysis_wall_seconds": 900,
+    "growth_bytes": 268435456,
+    "min_available_bytes": 536870912,
+    "disk_reserve_bytes": 536870912
+  },
+  "attempts": "One acquisition perfile, one structural attempt, one separately admitted analysis; noautomaticretry",
+  "metadata_requests": false,
+  "correspondence": false,
+  "all_original_held_test_closed_unscored": 1354,
+  "held_test_allowlist": [],
+  "amendment": "Before any expression acquisition: author source explicitly sorts complete row identifiers. Permit canonical full-string sorting for identical nonERCC gene-ID sets across9plates. No filtering, values or scientific contrasts changed; V1 retained."
+}

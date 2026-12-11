@@ -1,0 +1,19 @@
+﻿Batch,Rule,Anchor reference,Nearest MSE,Endpoint MSE,Nearest / endpoint,Drug components lower / higher
+1,Concentration linear (primary),drug matched,1.815657,4.793375,0.378785,11 / 3
+1,Concentration linear (primary),other drug mean,5.559789,5.367897,1.035748,6 / 8
+1,Anchor mean (secondary),drug matched,1.493246,3.622905,0.412168,12 / 2
+1,Anchor mean (secondary),other drug mean,5.575896,5.533216,1.007713,6 / 8
+1,Log linear (secondary),drug matched,1.493283,2.952315,0.505801,12 / 2
+1,Log linear (secondary),other drug mean,5.575878,5.443032,1.024407,8 / 6
+2,Concentration linear (primary),drug matched,1.162746,3.965523,0.293214,10 / 4
+2,Concentration linear (primary),other drug mean,4.453504,4.433344,1.004547,6 / 8
+2,Anchor mean (secondary),drug matched,0.933273,2.724533,0.342544,12 / 2
+2,Anchor mean (secondary),other drug mean,4.464971,4.470784,0.998700,7 / 7
+2,Log linear (secondary),drug matched,0.933270,2.112064,0.441876,13 / 1
+2,Log linear (secondary),other drug mean,4.464956,4.355658,1.025094,8 / 6
+3,Concentration linear (primary),drug matched,1.127369,3.354438,0.336083,12 / 2
+3,Concentration linear (primary),other drug mean,3.384647,3.309567,1.022686,5 / 9
+3,Anchor mean (secondary),drug matched,0.934007,2.507912,0.372424,13 / 1
+3,Anchor mean (secondary),other drug mean,3.390215,3.422333,0.990615,8 / 6
+3,Log linear (secondary),drug matched,0.934048,2.084021,0.448195,13 / 1
+3,Log linear (secondary),other drug mean,3.390210,3.334833,1.016606,7 / 7
