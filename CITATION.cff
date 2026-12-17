@@ -3,8 +3,8 @@ message: "If you use this software, please cite the article below."
 title: "Measured-dose access in transcriptomic dose-prediction benchmarks: analysis code"
 type: software
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-11"
+version: "1.1.0"
+date-released: "2026-12-16"
 authors:
   - family-names: Ali
     given-names: Waqar

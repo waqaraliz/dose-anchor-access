@@ -1,7 +1,7 @@
 from common import *
 from matplotlib.patches import FancyBboxPatch, Circle, Rectangle, FancyArrowPatch
 from matplotlib.colors import LinearSegmentedColormap
-TEAL="#126B67"; BRN="#9B4F1E"; GREY="#7A8587"; INK="#1F2A30"; LIGHT="#C9D2D0"; SL="#3C4A57"
+SL="#3C4A57"   # slate, this schematic only
 mpl.rc_file_defaults(); apply_figure_style(); mpl.rcParams["savefig.bbox"]="standard"; mpl.rcParams.update({"mathtext.fontset":"custom","mathtext.rm":"Liberation Sans","mathtext.it":"Liberation Sans:italic","mathtext.bf":"Liberation Sans:bold"})
 # Figure 1.
 # 1. Schematic (not data) of the study: the two public screens and their dose series (single-cell GSE225775: 3 glioblastoma lines, 22 drugs, vehicle + 4 doses; U2OS GSE176150: 14 drugs, vehicle + 8 doses, 3 preparations), the held-out-dose interpolation task, the three comparisons and the readouts.
@@ -9,7 +9,7 @@ mpl.rc_file_defaults(); apply_figure_style(); mpl.rcParams["savefig.bbox"]="stan
 dose_cm=LinearSegmentedColormap.from_list("dose",["#EEF1F3",SL])
 fig=plt.figure(figsize=(7.09,4.45))
 def title(x,y,letter,text):
-    fig.text(x,y,letter,fontsize=10,fontweight="bold",va="top",color=INK); fig.text(x+0.03,y,text,fontsize=9,fontweight="bold",va="top",color=INK)
+    fig.text(x,y,letter,fontsize=10,fontweight="bold",va="top",color=INK); fig.text(x+0.035,y,text,fontsize=8.5,fontweight="bold",va="top",color=INK)
 def card(ax,x,y,w,h,ec="#D5DCDB",fc="white",lw=0.8):
     ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle="round,pad=0.02,rounding_size=0.25",fc=fc,ec=ec,lw=lw,zorder=0))
 def arrow(ax,x0,y0,x1,y1,c=GREY,lw=1.1):
@@ -70,7 +70,6 @@ for k,(c,lab,t_pred,err) in enumerate(((TEAL,"Nearer anchors",q/7-0.03,"small er
     arrow(B,5.3,y,5.8,y); glyph(B,5.9,y-0.5,t_pred,c=c,h=1.0)
     B.text(6.83,y,"vs",fontsize=6.6,ha="center",va="center",color=GREY); glyph(B,7.12,y-0.5,q/7,c=SL,h=1.0)
     B.text(8.95,y,f"MSE\n{err}",fontsize=6.4,ha="center",va="center",color=c,linespacing=1.15)
-B.text(4.17,-0.35,"rules: anchor mean · concentration-linear · log-linear",fontsize=6.2,ha="center",color=GREY)
 # ---------------- c: comparisons
 TY=0.3775; AY,AH=0.0225,0.3258
 title(0.015,TY,"c","Three comparisons, each changing one input")
@@ -103,7 +102,7 @@ D.text(5,HY,"Error ratio",fontsize=7.8,fontweight="bold",ha="center",va="center"
 D.text(5,SY,r"mean MSE$_A$ / mean MSE$_B$",fontsize=6.8,ha="center",va="center",color=INK)
 D.plot([0.9,9.1],[RY,RY],color="#E3E8E7",lw=0.8)
 ax0,ax1,yb=1.0,9.0,4.95
-D.plot([ax0,ax1],[yb,yb],color=INK,lw=0.8); D.plot([5,5],[yb-0.1,yb+1.25],color="#9AA4A6",lw=0.9,ls="--")
+D.plot([ax0,ax1],[yb,yb],color=INK,lw=0.8); D.plot([5,5],[yb-0.1,yb+1.25],color=REF,lw=0.9,ls="--")
 for x,l in ((ax0+0.2,"0.25"),(5,"1"),(ax1-0.2,"4")): D.plot([x,x],[yb,yb-0.18],color=INK,lw=0.8); D.text(x,yb-0.65,l,fontsize=6.2,ha="center",va="center",color=INK)
 D.plot(2.6,yb+0.5,"o",color=TEAL,ms=5.5); D.plot(5.35,yb+0.5,"o",color=GREY,ms=4.5)
 D.text(2.6,yb+1.3,"A better",fontsize=6.3,ha="center",va="center",color=TEAL); D.text(7.4,yb+1.3,"B better",fontsize=6.3,ha="center",va="center",color=GREY)

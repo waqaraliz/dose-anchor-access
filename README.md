@@ -24,7 +24,8 @@ Each interpolation reference predicts the expression profile at a withheld query
 | `protocol/` | U2OS analysis protocol fixed before the expression data were downloaded (`PROTOCOL_V2.json`, SHA-256 `ef311b83950c57d7c2f0f8f943451a4038f660c03f25f7fa51a099a900dee647`) |
 | `bootstrap/` | Drug-clustered bootstrap for the single-cell screen (Supplementary Table S7) |
 | `analyses/` | Anchor-distance series, per-query reductions, alternative error measures, per-preparation and two-way bootstrap intervals, rank correlation and exclusion of the most abundant features |
-| `figures/` | Scripts and source data for Figs 1–6 and Supplementary Figs S1–S6 |
+| `analyses/learned_models/` | The two dose-response models of Fig. 7 (model 1, latent cross-drug model; model 2, shared-sigmoid model), fitted under nearer, endpoint and all-but-query access, and the summary tables |
+| `figures/` | Scripts and source data for Figs 1–7 and Supplementary Figs S1–S6 |
 
 ## Data
 
@@ -55,11 +56,12 @@ pip install -r requirements.txt
 | Drug-clustered bootstrap (Table 2, Supplementary Table S7) | `cd bootstrap && python ci.py ../data && python boot.py` | `Supplementary_Table_S7_bootstrap.csv` |
 | Anchor distance, per-query reductions and alternative error measures (Fig. 6) | `python analyses/distance_and_measures.py` | `results/distance_and_measures/*.csv` |
 | Per-preparation and two-way bootstrap, rank correlation, exclusion of abundant features | `python analyses/robustness_analyses.py` | `results/robustness_results.json` |
+| Learned dose-response models (Fig. 7, Additional file 1: Table S8) | `python analyses/learned_models/run.py u2os`, `python analyses/learned_models/run.py sc`, then `python analyses/learned_models/summarize.py` | `results/learned_models/*_model_losses.csv` and the Fig. 7 tables |
 | Additional summaries of the two screens | `python analyses/u2os_additional.py`, `python analyses/single_cell_additional.py` | printed tables |
-| Main figures | `cd figures && python figure1_overview.py` (and `figure2.py` … `figure6.py`) | `figures/output/Figure1.png` … `Figure6.png` |
+| Main figures | `cd figures && python figure1_overview.py` (and `figure2.py` … `figure7.py`) | `figures/output/Figure1.png` … `Figure7.png` |
 | Supplementary figures | `cd figures && python supplementary_figures.py` | `figures/output/FigureS1` … `FigureS6` (PNG, PDF, SVG) |
 
-The figure scripts read only the tables in `figures/source_data/`. Fixed random seed for all resampling: 20261201 (NumPy `default_rng`, 10,000 resamples). Tests: in `u2os/`, run `python test_analyze.py`, `python test_decode_support.py` and `python test_streaming_v2.py`; in `single_cell/`, run `python -m unittest test_metadata_mapper` (uses the public GSM7056151 hash sample sheet in `single_cell/fixtures/`).
+The figure scripts read only the tables in `figures/source_data/`. `run.py` fits model 1 with five seeds (0–4) and 2,000 Adam steps per task and uses all available CPU cores; the U2OS run is the longer of the two. Refitting model 1 on another machine can change its losses in the fifth significant digit through floating-point differences; `summarize.py` reproduces the stored Fig. 7 tables exactly from the stored losses. Fixed random seed for all resampling: 20261201 (NumPy `default_rng`, 10,000 resamples). Tests: in `u2os/`, run `python test_analyze.py`, `python test_decode_support.py` and `python test_streaming_v2.py`; in `single_cell/`, run `python -m unittest test_metadata_mapper` (uses the public GSM7056151 hash sample sheet in `single_cell/fixtures/`).
 
 ## License
 

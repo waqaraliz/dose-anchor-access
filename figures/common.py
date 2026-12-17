@@ -12,7 +12,12 @@ W = HERE / "source_data"
 F1, F2 = W / "u2os_primary", W / "singlecell_primary"
 OUT = pathlib.Path(os.environ.get("FIGURE_OUT", HERE / "output")); OUT.mkdir(parents=True, exist_ok=True)
 
-TEAL, GREY, OCHRE, INK, PURP = "#126B67", "#7A8587", "#9B6222", "#172629", "#565A91"
+# Figure palette. Brown = endpoint anchors, teal = nearer anchors; pale fill, dark edge.
+TEAL, TF = "#126B67", "#9FD3CB"    # nearer anchors: line/edge, fill
+BRN, BF  = "#9B4F1E", "#E8BE98"    # endpoint anchors: line/edge, fill
+INK, GREY = "#1F2A30", "#7A8587"   # primary text and marks, secondary text
+LIGHT, GRID, REF, GUIDE = "#C9D2D0", "#E6EAEA", "#8E9899", "#9AA4A6"
+                                   # light rules, gridlines, reference lines, dotted guides
 FONT = "Liberation Sans"   # metric-compatible with Arial
 RULES = ["anchor_mean", "concentration_linear", "log_linear"]
 RFULL = {"anchor_mean": "Anchor mean", "concentration_linear": "Concentration-linear", "log_linear": "Log-linear"}

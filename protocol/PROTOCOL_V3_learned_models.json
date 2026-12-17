@@ -1,0 +1,66 @@
+{
+  "name": "PROTOCOL_V3_learned_models",
+  "purpose": "Test whether anchor access changes the error of learned dose-response models, and their ranking against the interpolation references, using the queries, units and error measure of the primary analyses.",
+  "frozen_before": "any fit of model 1 or model 2 to real data",
+  "data": {
+    "u2os": "preparation means batch_{1,2,3}_means.npz (GSE176150), 14 drugs x 8 doses + DMSO, 58,691 features",
+    "single_cell": "group means group_means.sqlite (GSM7056151), labels = cell line x replicate label x drug, doses 0.01, 0.1, 1, 10 uM + vehicle, 58,347 features"
+  },
+  "tasks": {
+    "u2os": "for each preparation (3), drug (14) and interior query (doses 2-7 of 8): one task per access policy",
+    "single_cell": "for each eligible label (the 123 per query dose with all six reference losses supported) and query (0.1, 1 uM)",
+    "training_set": "all profiles of the other drugs in the same unit context (U2OS: same preparation; single-cell: same cell line and replicate label) at all measured doses, plus the target drug at the doses allowed by the access policy. The query profile of the target drug is never used for training, PCA fitting or scaling.",
+    "vehicle": "U2OS: DMSO mean of the same preparation; single-cell: vehicle group of the same cell line and replicate label"
+  },
+  "access_policies": {
+    "nearer": "target drug at the two measured doses adjacent to the query (U2OS doses i-1, i+1; single-cell 0.01 and 1 for query 0.1, 0.1 and 10 for query 1)",
+    "endpoint": "target drug at the lowest and highest measured doses",
+    "all_but_query": "descriptive only: target drug at every measured dose except the query"
+  },
+  "model_1": {
+    "role": "primary",
+    "name": "latent cross-drug dose-response model (CPA/chemCPA structure)",
+    "target": "vehicle-relative change in relative composition, delta = x - v (untransformed)",
+    "basis": "PCA of the training deltas (centered on zero, no mean removal), K = min(50, n_train - 1) components; scores divided by one scalar, their overall standard deviation, for optimization",
+    "structure": "score(drug d, dose c) = sigmoid((log10 c - m_d) / exp(t_d)) * D @ z_d, with z_d in R^8 per drug, D in R^(K x 8) shared, m_d and t_d per drug",
+    "init": "z ~ N(0, 0.1^2), D ~ N(0, 0.1^2), m_d = median log10 measured dose, t_d = log(0.5)",
+    "fit": "mean squared error over training profiles and components; Adam, learning rate 0.01, 2,000 full-batch steps, weight decay 1e-4 on z and D",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "prediction": "vehicle + inverse PCA of the predicted score; negative values set to 0 and renormalized to sum 1; the final prediction is the mean of the five seed predictions"
+  },
+  "model_2": {
+    "role": "secondary",
+    "name": "classical shared-sigmoid dose-response model",
+    "structure": "delta_g(c) = A_g * sigmoid((log10 c - m) / s) for every gene g of a drug, one midpoint m and slope s per drug",
+    "slope": "s fixed for the target drug to the median of the slopes fitted to each other drug in the training set with all its doses (grid over s in [0.05, 2] step 0.01 and m over [log10 min dose - 1, log10 max dose + 1] step 0.01, amplitudes in closed form)",
+    "target_fit": "m by grid search (same grid) and A_g in closed form by least squares on the target drug's allowed doses",
+    "prediction": "vehicle + delta; negative values set to 0 and renormalized to sum 1"
+  },
+  "metric": "MSE over all features between predicted and observed mean relative composition (the paper's primary metric)",
+  "references": "anchor mean, concentration-linear and log-linear interpolation with the same anchors, recomputed and required to reproduce the stored losses (U2OS LOSSES.csv, single-cell losses.csv)",
+  "primary_test": {
+    "screen": "U2OS",
+    "model": "model_1",
+    "quantity": "ratio of mean MSE with nearer access to mean MSE with endpoint access, per preparation, drugs weighted equally (each drug's six queries averaged)",
+    "inference": "drug-resampled 95% percentile intervals (10,000 resamples, NumPy default_rng seed 20261201) and exact one-sided sign test over the three preparations",
+    "decision_rule": "anchor access is said to change model 1's error only if nearer access lowers mean MSE in all three preparations"
+  },
+  "secondary": {
+    "model_2": "same quantities as the primary test",
+    "ranking": "each model's mean MSE divided by each reference's mean MSE under each access policy; a ranking change is reported when a model-to-reference ratio crosses 1 between policies in at least two of three preparations",
+    "single_cell": "exploratory: same quantities per query dose, labels weighted equally, intervals from resampling drugs and, as a sensitivity analysis, from resampling cell lines and drugs"
+  },
+  "checks": [
+    "synthetic data with a known sigmoid response: both models must recover the held-out profile better than the vehicle reference",
+    "assertion that no query profile enters training, PCA or scaling",
+    "seed stability: spread of the five model-1 seed predictions reported",
+    "reproduction of the stored reference losses"
+  ],
+  "reporting": "all outcomes are reported whatever their direction; hyperparameters are not tuned on the queries"
+}
