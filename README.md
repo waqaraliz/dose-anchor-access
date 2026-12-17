@@ -29,7 +29,7 @@ Each interpolation reference predicts the expression profile at a withheld query
 
 ## Data
 
-Raw data are available from GEO under the accessions above and are not redistributed here. The processed data used by `bootstrap/` and `analyses/` (U2OS preparation means, single-cell group means and the stored per-unit losses) are archived on Zenodo (https://doi.org/10.5281/zenodo.25094698). Download and extract the archive so that the repository contains:
+Raw data are available from GEO under the accessions above and are not redistributed here. The processed data used by `bootstrap/` and `analyses/` (U2OS preparation means, single-cell group means and the stored per-unit losses) are archived on Zenodo (https://doi.org/10.5281/zenodo.25094697). Download and extract the archive so that the repository contains:
 
 ```
 data/
