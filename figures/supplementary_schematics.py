@@ -1,6 +1,6 @@
 """Supplementary Figures S1-S4 (dose pairs, data coverage, endpoints, U2OS design)."""
 from common import *
-from matplotlib.patches import FancyBboxPatch, Circle
+from matplotlib.patches import FancyBboxPatch, Circle, Rectangle
 
 mpl.rc_file_defaults(); apply_figure_style(); mpl.rcParams["savefig.bbox"] = "standard"
 FW = 7.09
@@ -106,7 +106,7 @@ def coverage():
             ax.barh(i, 100 * a / p, height=0.55, color=TF, ec=TEAL, lw=0.8, zorder=2)
             if p > a: ax.barh(i, 100 * (p - a) / p, left=100 * a / p, height=0.55, color="white", ec=GREY, lw=0.6, hatch="////", zorder=2)
             ax.text(103, i, f"{a:,} / {p:,}", va="center", ha="left", fontsize=7.5, fontweight="bold", color=INK)
-            ax.text(127, i, f"{100 * a / p:.1f}%", va="center", ha="left", fontsize=7, color=GREY)
+            ax.text(137, i, f"{100 * a / p:.1f}%", va="center", ha="right", fontsize=7, color=GREY)
         ax.set_ylim(n - 0.5, -0.5); ax.set_xlim(0, 100)
         ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in rows], fontsize=7.5); ax.tick_params(axis="y", length=0)
         ax.spines["left"].set_visible(False)
@@ -122,22 +122,81 @@ def coverage():
     save_rgb(fig, "FigureS2.png")
 
 
+# ---------------------------------------------------------------- icons
+PROF = [0.55, 0.9, 0.4, 0.75, 1.0, 0.5, 0.8]
+
+
+def profile(ax, x, y, w, h, hs=PROF, color=INK, ec=None, lw=0):
+    n = len(hs); bw = w / n
+    for i, v in enumerate(hs):
+        ax.add_patch(Rectangle((x + i * bw + bw * 0.12, y), bw * 0.76, h * v, fc=color, ec=ec or color, lw=lw, zorder=3))
+
+
+def plate(ax, x, y, w, h, rows=4, cols=6, fill=TF, ec=TEAL):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.004", fc="white", ec=GREY, lw=0.6, zorder=3))
+    for r in range(rows):
+        for c in range(cols):
+            ax.add_patch(Rectangle((x + w * (0.08 + 0.84 * c / cols), y + h * (0.1 + 0.8 * r / rows)), w * 0.84 / cols * 0.7, h * 0.8 / rows * 0.7,
+                                   fc=fill, ec="none", zorder=4))
+
+
+def mini_anchor(ax, x0, x1, yc, dy):
+    xs = np.linspace(x0, x1, 6); q = 2
+    ax.plot([x0, x1], [yc, yc], color=LIGHT, lw=1.0, zorder=2)
+    for i, x in enumerate(xs):
+        if i == q: ax.plot(x, yc, "o", ms=3.6, mfc="white", mec=INK, mew=0.9, zorder=4)
+        else: ax.plot(x, yc, "o", ms=3.2, color=INK, zorder=4)
+    ax.plot([xs[1], xs[1], xs[3], xs[3]], [yc + dy * 0.45, yc + dy, yc + dy, yc + dy * 0.45], color=TEAL, lw=1.2, zorder=3)
+    ax.plot([xs[0], xs[0], xs[-1], xs[-1]], [yc - dy * 0.45, yc - dy, yc - dy, yc - dy * 0.45], color=BRN, lw=1.1, ls=(0, (2.5, 1.5)), zorder=3)
+
+
+def small_arrow(ax, x0, x1, y):
+    arrow(ax, x0, y, x1, y, c=GUIDE, lw=0.9)
+
+
+def step_icon(ax, kind, x0, x1, yc, hh):
+    w = x1 - x0; lab = dict(ha="center", va="top", fontsize=5.4, color=GREY)
+    def right(scale=0.85):
+        profile(ax, x0 + w * 0.70, yc - hh / 2, w * 0.30, hh * scale, PROF, color=INK)
+    if kind in ("norm", "avg_cells", "avg_wells"):
+        small_arrow(ax, x0 + w * 0.40, x0 + w * 0.60, yc + hh * 0.05)
+    if kind == "norm":
+        profile(ax, x0, yc - hh / 2, w * 0.30, hh, [0.3, 1.0, 0.55, 0.8, 0.4, 0.95, 0.6], color=GREY)
+        ax.text(x0 + w * 0.5, yc - hh * 0.12, "÷ sum", **lab)
+        profile(ax, x0 + w * 0.70, yc - hh / 2, w * 0.30, hh * 0.62, [0.3, 1.0, 0.55, 0.8, 0.4, 0.95, 0.6], color=INK)
+    elif kind == "avg_cells":
+        for k, off in enumerate((0.0, 0.05, 0.10)):
+            hs = np.clip(np.array(PROF) + np.array([0.2, -0.3, 0.3, -0.2, 0.0, 0.3, -0.3][::(1 if k % 2 else -1)]) * (0.5 + 0.3 * k), 0.15, 1.1)
+            profile(ax, x0 + w * off * 0.6, yc - hh / 2 + hh * off * 1.2, w * 0.28, hh * 0.62, hs, color=LIGHT, ec=GREY, lw=0.3)
+        ax.text(x0 + w * 0.5, yc - hh * 0.12, "mean", **lab); right()
+    elif kind == "avg_wells":
+        plate(ax, x0, yc - hh * 0.42, w * 0.32, hh * 0.84)
+        ax.text(x0 + w * 0.5, yc - hh * 0.12, "mean", **lab); right()
+    elif kind == "anchor":
+        mini_anchor(ax, x0 + w * 0.04, x1 - w * 0.04, yc, hh * 0.42)
+    elif kind == "mse":
+        profile(ax, x0, yc - hh / 2, w * 0.30, hh * 0.85, [0.5, 0.8, 0.45, 0.7, 0.95, 0.55, 0.75], color=TEAL)
+        ax.text(x0 + w * 0.5, yc + hh * 0.12, "vs", ha="center", va="center", fontsize=6.0, color=GREY)
+        ax.text(x0 + w * 0.5, yc - hh * 0.5, "MSE", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=INK)
+        right()
+
+
 # ---------------------------------------------------------------- S3
 def endpoints():
-    fig, ax = canvas(5.0)
+    fig, ax = canvas(5.2)
     cols = [
         (0.02, "a", "Single-cell screen: assigned-cell endpoint", "GSM7056151 · 58,347 features", [
-            ("Normalize each assigned cell", "Positive-library cells; divide each by\nits sum over all 58,347 features"),
-            ("Average cells within group", "Equal weight per cell within cell line,\nreplicate label, drug and dose"),
-            ("Build fixed reference prediction", "Anchors from the same replicate label, or\nfrom the opposite label for drug matching"),
-            ("Summarize query errors", "MSE over all features; labels\nweighted equally")],
-         ("Two replicate labels per condition", "Their preparation history is unresolved")),
+            ("Normalize each assigned cell", "Positive-library cells; each divided\nby its sum over all 58,347 features", "norm"),
+            ("Average cells within group", "Equal weight per cell within cell\nline, replicate label, drug and dose", "avg_cells"),
+            ("Build fixed reference prediction", "Anchors from the same replicate label,\nor the opposite label for drug matching", "anchor"),
+            ("Summarize query errors", "MSE over all features;\nlabels weighted equally", "mse")],
+         ("Two replicate labels per condition", "Their preparation history is unresolved", "labels")),
         (0.515, "b", "U2OS screen: bulk-well endpoint", "GSE176150 · 58,691 non-ERCC features", [
-            ("Normalize each annotated well", "Positive-library wells; divide each by\nits sum over 58,691 non-ERCC features"),
-            ("Average wells, then plates", "Per drug and dose: wells within plate,\nthen three plates per preparation"),
-            ("Build fixed reference prediction", "Drug-matched or other-drug anchors\nfrom the same preparation"),
-            ("Summarize query errors", "MSE over non-ERCC features; six queries\nper drug, then 14 drugs per preparation")],
-         ("Three culture preparations", "Treated as independent, as reported by the source study")),
+            ("Normalize each annotated well", "Positive-library wells; each divided\nby its sum over 58,691 features", "norm"),
+            ("Average wells, then plates", "Per drug and dose: wells within\nplate, then three plates", "avg_wells"),
+            ("Build fixed reference prediction", "Drug-matched or other-drug\nanchors from the same preparation", "anchor"),
+            ("Summarize query errors", "Six queries per drug, then\n14 drugs per preparation", "mse")],
+         ("Three culture preparations", "Treated as independent, as in the source study", "preps")),
     ]
     W = 0.465
     for x, L, t, s, steps, unit in cols:
@@ -145,50 +204,70 @@ def endpoints():
         fig.text(x + 0.035, 0.985, t, fontsize=8.5, fontweight="bold", va="top", color=INK)
         ax.text(x + 0.035, 0.94, s, fontsize=7, color=GREY, va="top")
         ys = [0.765, 0.59, 0.415, 0.24]; bh = 0.135
-        for i, ((h, d), y) in enumerate(zip(steps, ys)):
+        for i, ((h, d, kind), y) in enumerate(zip(steps, ys)):
             box(ax, x + 0.005, y, W, bh)
             badge(ax, x + 0.04, y + bh / 2, i + 1)
             ax.text(x + 0.07, y + bh * 0.74, h, fontsize=8, fontweight="bold", color=INK, va="center")
             ax.text(x + 0.07, y + bh * 0.33, d, fontsize=6.9, color=GREY, va="center", linespacing=1.3)
+            ax.plot([x + 0.335, x + 0.335], [y + bh * 0.15, y + bh * 0.85], color=LIGHT, lw=0.7, zorder=2)
+            step_icon(ax, kind, x + 0.352, x + 0.455, y + bh * 0.5, bh * 0.5)
             if i < 3: arrow(ax, x + 0.005 + W / 2, y - 0.003, x + 0.005 + W / 2, ys[i + 1] + bh + 0.006)
         box(ax, x + 0.005, 0.03, W, 0.135, fc=PALE, ec=TEAL, lw=0.9)
         ax.text(x + 0.03, 0.135, "Independent unit", fontsize=6.8, color=TEAL, fontweight="bold", va="center")
         ax.text(x + 0.03, 0.098, unit[0], fontsize=8, fontweight="bold", color=INK, va="center")
         ax.text(x + 0.03, 0.065, unit[1], fontsize=6.9, color=GREY, va="center")
+        if unit[2] == "labels":
+            for k, yy in enumerate((0.115, 0.06)):
+                ax.add_patch(FancyBboxPatch((x + 0.37, yy - 0.017), 0.075, 0.034, boxstyle="round,pad=0,rounding_size=0.012",
+                                            mutation_aspect=FW / 5.2, fc="white", ec=TEAL, lw=0.8, zorder=3))
+                ax.text(x + 0.4075, yy, f"label {k + 1}", ha="center", va="center", fontsize=6.2, color=TEAL, zorder=4)
+        else:
+            for k, (mk, xx) in enumerate(zip("o^s", (0.365, 0.397, 0.429))):
+                plate(ax, x + xx, 0.07, 0.026, 0.05, rows=3, cols=4)
+                ax.plot(x + xx + 0.013, 0.05, mk, ms=3.4, color=INK, zorder=4)
     save_rgb(fig, "FigureS3.png")
 
 
 # ---------------------------------------------------------------- S4
 def design():
-    fig, ax = canvas(4.0)
+    fig, ax = canvas(4.3)
     title(fig, 0.985, "a", "U2OS comparison: order of decisions")
     stages = [("Select study and rule", "Public U2OS screen;\nconcentration-linear\nrule as primary"),
               ("Specify protocol", "Same-preparation anchors,\ncomplete-panel rules,\npreparation sign test"),
               ("Acquire and evaluate", "Nine source plate files;\nfixed-reference\ncomparison"),
               ("Check arithmetic", "Selected losses and group\nmeans recomputed by a\nseparate implementation")]
     xs = [0.27, 0.465, 0.675, 0.875]; yl = 0.75
+    xm = (xs[1] + xs[2]) / 2
+    # phases
+    box(ax, 0.185, 0.575, xm - 0.19, 0.335, fc=PALE, ec="none")
+    box(ax, xm + 0.005, 0.575, 0.975 - xm, 0.335, fc="#F4F5F5", ec="none")
+    ax.text(0.2, 0.89, "Before U2OS expression data were opened", fontsize=6.6, color=TEAL, fontweight="bold", va="center")
+    ax.text(xm + 0.02, 0.89, "After data access", fontsize=6.6, color=GREY, fontweight="bold", va="center")
     ax.plot([xs[0], xs[-1]], [yl, yl], color=LIGHT, lw=2, zorder=1)
     for i, (x, (h, d)) in enumerate(zip(xs, stages)):
         badge(ax, x, yl, i + 1, color=TEAL if i < 2 else INK, rad=0.016)
-        ax.text(x, yl + 0.06, h, ha="center", va="bottom", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x, yl + 0.055, h, ha="center", va="bottom", fontsize=8, fontweight="bold", color=INK)
         ax.text(x, yl - 0.05, d, ha="center", va="top", fontsize=6.9, color=GREY, linespacing=1.35)
-    xm = (xs[1] + xs[2]) / 2
-    ax.plot([xm, xm], [0.6, 0.9], color=BRN, lw=1.1, ls=(0, (3, 2)), zorder=0)
-    ax.text(xm, 0.585, "Protocol fixed before U2OS\nexpression files were accessed", ha="center", va="top",
+    ax.plot([xm, xm], [0.53, 0.93], color=BRN, lw=1.1, ls=(0, (3, 2)), zorder=2)
+    ax.text(xm, 0.52, "Protocol fixed before U2OS\nexpression files were accessed", ha="center", va="top",
             fontsize=7, color=BRN, fontweight="bold", linespacing=1.3)
     box(ax, 0.02, yl - 0.06, 0.135, 0.12, fc=PALE, ec=LIGHT)
     ax.text(0.0875, yl, "Earlier\nsingle-cell\nresults", ha="center", fontsize=6.8, color=TEAL, va="center", linespacing=1.25)
     arrow(ax, 0.157, yl, xs[0] - 0.02, yl)
     # b
-    title(fig, 0.43, "b", "Experimental and scoring units")
-    box(ax, 0.33, 0.27, 0.34, 0.08, fc=PALE, ec=TEAL)
-    ax.text(0.5, 0.31, "Exact sign test over three preparations", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
-    for k, x in enumerate([0.18, 0.5, 0.82]):
-        arrow(ax, x, 0.19, 0.5 + (x - 0.5) * 0.35, 0.27, c=GUIDE)
-        box(ax, x - 0.135, 0.03, 0.27, 0.16)
-        ax.text(x, 0.155, f"Preparation {k + 1}", ha="center", va="center", fontsize=8, fontweight="bold", color=INK)
-        ax.text(x, 0.11, "one nearer vs endpoint contrast", ha="center", va="center", fontsize=6.8, color=TEAL)
-        ax.text(x, 0.065, "3 plates · 14 drugs · 6 queries", ha="center", va="center", fontsize=6.8, color=GREY)
+    title(fig, 0.405, "b", "Experimental and scoring units")
+    box(ax, 0.3, 0.25, 0.4, 0.085, fc=PALE, ec=TEAL)
+    ax.text(0.5, 0.2925, "Exact sign test over three preparation contrasts", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
+    for k, (x, mk) in enumerate(zip([0.18, 0.5, 0.82], "o^s")):
+        arrow(ax, x, 0.185, 0.5 + (x - 0.5) * 0.4, 0.25, c=GUIDE)
+        box(ax, x - 0.15, 0.02, 0.3, 0.165)
+        ax.plot(x - 0.115, 0.152, mk, ms=4.6, color=INK, zorder=4)
+        ax.text(x - 0.095, 0.152, f"Preparation {k + 1}", ha="left", va="center", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x - 0.13, 0.105, "nearer vs endpoint\ncontrast", ha="left", va="center", fontsize=6.6, color=TEAL, linespacing=1.2)
+        ax.text(x - 0.13, 0.05, "14 drugs · 6 queries", ha="left", va="center", fontsize=6.6, color=GREY)
+        for j in range(3):
+            plate(ax, x + 0.012 + j * 0.044, 0.07, 0.038, 0.07, rows=4, cols=6)
+        ax.text(x + 0.078, 0.045, "3 plates", ha="center", va="center", fontsize=6.2, color=GREY)
     save_rgb(fig, "FigureS4.png")
 
 

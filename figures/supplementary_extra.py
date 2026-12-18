@@ -60,8 +60,9 @@ def s7_cell_lines():
             ax.plot([max(lo, -100), min(hi, 100)], [yy] * 2, color=col, lw=1.0, zorder=2)
             if lo < -100: ax.annotate("", (-101, yy), xytext=(-92, yy), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.15", color=col, lw=1.0))
             ax.plot(100 * c.est, yy, CLM[cl], ms=4, mfc="white" if c.lo <= 0 else TEAL, mec=col, mew=0.9, zorder=3)
-            bx.barh(yy, 100 * c.improved / c.n, height=0.15, color=TF, ec=TEAL, lw=0.5, zorder=2)
-            bx.plot(100 * c.improved / c.n, yy, CLM[cl], ms=3.2, color=INK, zorder=3)
+            v = 100 * c.improved / c.n
+            bx.plot([0, v], [yy, yy], color=LIGHT, lw=1.0, zorder=2)
+            bx.plot(v, yy, CLM[cl], ms=4, mfc=TF if v > 50 else "white", mec=TEAL if v > 50 else GREY, mew=0.9, zorder=3)
     ax.axvline(0, color=REF, lw=0.9, ls="--", zorder=1)
     ax.set_xlim(-102, 100); ax.set_xticks([-100, -50, 0, 50, 100])
     for a in (ax, bx):
@@ -75,7 +76,7 @@ def s7_cell_lines():
     bx.set_xlabel("Labels lower with nearer (%)")
     h = [Line2D([], [], marker="D", ls="-", color=INK, ms=4.5, lw=1.4, label="All cell lines (22 drugs)")] + \
         [Line2D([], [], marker=CLM[c], ls="", mfc="white", mec=GREY, ms=4.5, label=c) for c in CLS] + \
-        [Line2D([], [], marker="o", ls="-", color=TEAL, ms=4, lw=1, label="Interval above zero")]
+        [Line2D([], [], marker="o", ls="-", color=TEAL, ms=4, lw=1, label="Interval above zero (a) or > 50% (b)")]
     fig.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, 0.935), ncol=5, fontsize=7, handlelength=1.8, columnspacing=1.2)
     save_rgb(fig, "FigureS7.png")
 
@@ -115,7 +116,7 @@ def s8_heatmaps():
     dx = fig.add_axes([0.86, 0.27, 0.12, 0.63])
     for k, b in enumerate((1, 2, 3)):
         M = W[W.batch == b].pivot(index="treatment", columns="query_uM", values="r")
-        dx.plot((M.values < 1).sum(0), range(6), SH[b], ms=3.6, color=INK, ls="", zorder=3)
+        dx.plot((M.values < 1).sum(0), np.arange(6) + (k - 1) * 0.25, SH[b], ms=3.4, color=INK, ls="", zorder=3)
     dx.set_ylim(5.6, -0.6); dx.set_yticks(range(6)); dx.set_yticklabels(QLAB, fontsize=6.5); dx.set_xlim(0, 14.5); dx.set_xticks([0, 7, 14])
     dx.set_xlabel("Drugs below 1 (of 14)", fontsize=7); clean(dx); dx.tick_params(axis="y", length=0)
     cax = fig.add_axes([0.3, 0.05, 0.3, 0.022])
@@ -175,7 +176,7 @@ def s10_robustness():
     fig = plt.figure(figsize=(FW, 6.2))
     # a: U2OS ratios by measure
     title(fig, 0.985, "a", "U2OS: error ratio under three error measures")
-    ax = fig.add_axes([0.2, 0.63, 0.3, 0.29])
+    ax = fig.add_axes([0.2, 0.62, 0.3, 0.27])
     meas = [("MSE (primary)", INK), ("MSE on log(1 + 10⁴x)", GREY), ("MSE without top 1% features", "white")]
     for i, m in enumerate(("cl", "am", "ll")):
         for j, (lab, c) in enumerate(meas):
@@ -189,10 +190,13 @@ def s10_robustness():
     ax.set_xticks([0.125, 0.25, 0.5, 1]); ax.set_xticklabels(["0.125", "0.25", "0.5", "1"])
     ax.set_ylim(2.5, -0.5); ax.set_yticks(range(3)); ax.set_yticklabels([RLAB[RS[m]] for m in ("cl", "am", "ll")])
     ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False); clean(ax); ax.set_xlabel("Ratio, nearer/endpoint (log scale)")
-    ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc=c, mec=INK if c == "white" else c, ms=4, label=l) for l, c in meas], loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=6.8, handletextpad=0.3)
+    hp = [Line2D([], [], marker=SH[b], ls="", color=INK, ms=3.6, label=f"Preparation {b}") for b in (1, 2, 3)]
+    hm = [Line2D([], [], marker="o", ls="", mfc=c, mec=INK if c == "white" else c, ms=4, label=l) for l, c in meas]
+    fig.legend(handles=[h for pair in zip(hp, hm) for h in pair],
+               loc="upper center", bbox_to_anchor=(0.36, 0.955), ncol=3, fontsize=6.6, columnspacing=1.0, handletextpad=0.3)
     # b: U2OS correlations
     title(fig, 0.985, "b", "Correlation of responses", x=0.69)
-    bx = fig.add_axes([0.74, 0.63, 0.23, 0.29])
+    bx = fig.add_axes([0.74, 0.62, 0.23, 0.27])
     for i, m in enumerate(("cl", "am", "ll")):
         for j, (key, lab) in enumerate((("pearson", "Pearson"), ("spearman", "Spearman"))):
             y = i + (j - 0.5) * 0.36
@@ -236,10 +240,9 @@ def s10_robustness():
     dx.tick_params(axis="y", length=0); dx.spines["left"].set_visible(False); clean(dx); dx.set_xlabel("Reduction in mean MSE (%)")
     dx.legend(handles=[Line2D([], [], color=TEAL, marker="o", ms=3.5, label="Drugs resampled"),
                        Line2D([], [], color=GREY, marker="o", mfc="white", ms=3.5, label="Drugs and cell lines")],
-              loc="lower right", bbox_to_anchor=(1.02, 0.0), fontsize=6.3, ncol=1, handlelength=1.6, framealpha=1, frameon=True, edgecolor="white")
-    fig.legend(handles=[Line2D([], [], marker=SH[b], ls="", color=INK, ms=3.6, label=f"Preparation {b}") for b in (1, 2, 3)] +
-               [Line2D([], [], marker="o", ls="", mfc=TF, mec=TEAL, ms=4, label="Nearer"), Line2D([], [], marker="o", ls="", mfc=BF, mec=BRN, ms=4, label="Endpoint")],
-               loc="upper center", bbox_to_anchor=(0.55, 0.955), ncol=5, fontsize=6.8, columnspacing=1.2, handletextpad=0.3)
+              loc="lower center", bbox_to_anchor=(0.45, 1.0), fontsize=6.3, ncol=2, handlelength=1.6, columnspacing=0.8)
+    bx.legend(handles=[Line2D([], [], marker="o", ls="", mfc=TF, mec=TEAL, ms=4, label="Nearer"), Line2D([], [], marker="o", ls="", mfc=BF, mec=BRN, ms=4, label="Endpoint")],
+              loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, fontsize=6.6, columnspacing=1.0, handletextpad=0.3)
     save_rgb(fig, "FigureS10.png")
 
 
@@ -248,7 +251,7 @@ def s11_models():
     U = pd.read_csv(W / "learned_models" / "u2os_model_losses.csv"); S = pd.read_csv(W / "learned_models" / "sc_model_losses.csv")
     fig = plt.figure(figsize=(FW, 5.0))
     lim = (1e-11, 1e-7)
-    panels = [("a", "U2OS, model 1", U, "model1"), ("b", "U2OS, model 2", U, "model2"), ("c", "Single-cell, model 1", S, "model1"), ("d", "Single-cell, model 2", S, "model2")]
+    panels = [("a", "U2OS, Model 1", U, "model1"), ("b", "U2OS, Model 2", U, "model2"), ("c", "Single-cell, Model 1", S, "model1"), ("d", "Single-cell, Model 2", S, "model2")]
     for k, (L_, t, D, col) in enumerate(panels):
         x0 = 0.09 + k * 0.235
         title(fig, 0.985, L_, t, x=x0 - 0.07)
@@ -272,9 +275,9 @@ def s11_models():
         c, f = (TEAL, TF) if pol == "nearer" else (BRN, BF)
         bp = ex.boxplot(100 * v, positions=[i], vert=False, widths=0.55, patch_artist=True, showfliers=False,
                         boxprops=dict(fc=f, ec=c, lw=0.8), medianprops=dict(color=c, lw=1.4), whiskerprops=dict(color=c, lw=0.8), capprops=dict(color=c, lw=0.8))
-        ex.text(14.2, i, f"median {100 * np.median(v):.1f}%", fontsize=6.5, color=c, va="center")
+        ex.text(11.3, i, f"median {100 * np.median(v):.1f}%", fontsize=6.5, color=c, va="center")
     ex.set_yticks(range(4)); ex.set_yticklabels([f"{s}, {p} access" for s, _, p in groups]); ex.set_ylim(3.6, -0.6)
-    ex.set_xlim(0, 14); ex.set_xlabel("Seed spread (% of mean MSE; boxes = quartiles, whiskers = 1.5 IQR)")
+    ex.set_xlim(0, 11); ex.set_xlabel("Seed spread (% of mean MSE; boxes = quartiles, whiskers = 1.5 IQR)")
     ex.tick_params(axis="y", length=0); ex.spines["left"].set_visible(False); clean(ex)
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=TEAL, ms=3.5, label="Lower error with nearer access"),
                         Line2D([], [], marker="o", ls="", mfc="white", mec=BRN, ms=3.5, label="Higher error with nearer access")],
@@ -299,12 +302,12 @@ def s12_drugs():
     for i in range(Z.shape[0]):
         for j in range(Z.shape[1]):
             if M.values[i, j] >= 1: ax.plot(j, i, "o", ms=1.6, color=INK)
-    ax.set_xticks(range(6)); ax.set_xticklabels(["Mean", "Linear", "Log"] * 2, fontsize=6.8)
+    ax.set_xticks(range(6)); ax.set_xticklabels(["Anchor\nmean", "Conc.-\nlinear", "Log-\nlinear"] * 2, fontsize=6.3, linespacing=1.1)
     ax.set_yticks(range(len(order))); ax.set_yticklabels(order, fontsize=6.5); ax.tick_params(length=0)
     for s in ax.spines.values(): s.set_visible(False)
     ax.axvline(2.5, color="white", lw=2)
     ax.text(1, -1.0, "0.1 µM", ha="center", fontsize=7.5, fontweight="bold"); ax.text(4, -1.0, "1 µM", ha="center", fontsize=7.5, fontweight="bold")
-    cax = fig.add_axes([0.22, 0.085, 0.29, 0.022])
+    cax = fig.add_axes([0.22, 0.06, 0.29, 0.022])
     cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=DIV), cax=cax, orientation="horizontal")
     cb.set_ticks(np.log2([1 / 16, 1 / 4, 1 / 2, 1, 2])); cb.set_ticklabels(["1/16", "1/4", "1/2", "1", "2"]); cb.outline.set_linewidth(0.5); cb.ax.tick_params(labelsize=6.5)
     cax.set_title("Ratio of summed MSE over each drug's labels (dot = ratio ≥ 1)", fontsize=7, pad=3)
