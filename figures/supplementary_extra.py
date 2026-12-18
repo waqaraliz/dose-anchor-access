@@ -255,9 +255,9 @@ def s11_models():
     lim = (1e-11, 1e-7)
     panels = [("a", "U2OS, Model 1", U, "model1"), ("b", "U2OS, Model 2", U, "model2"), ("c", "Single-cell, Model 1", S, "model1"), ("d", "Single-cell, Model 2", S, "model2")]
     for k, (L_, t, D, col) in enumerate(panels):
-        x0 = 0.09 + k * 0.235
-        title(fig, 0.985, L_, t, x=x0 - 0.07 if k == 0 else x0 - 0.035)
-        ax = fig.add_axes([x0, 0.5, 0.18, 0.42])
+        x0 = 0.085 + k * 0.235
+        title(fig, 0.985, L_, t, x=x0 - 0.07)
+        ax = fig.add_axes([x0, 0.5, 0.165, 0.42])
         P = D.pivot_table(index=["unit", "drug", "query"], columns="policy", values=col)
         lo = P.nearer < P.endpoint
         ax.plot(P.endpoint[lo] , P.nearer[lo], "o", ms=2.2, color=TEAL, alpha=0.6, mew=0)
@@ -266,8 +266,7 @@ def s11_models():
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim); ax.minorticks_off()
         ax.set_xticks([1e-11, 1e-9, 1e-7]); ax.set_yticks([1e-11, 1e-9, 1e-7]); clean(ax, None)
         ax.set_xlabel("Endpoint access (MSE)", fontsize=7)
-        if k == 0: ax.set_ylabel("Nearer access (MSE)", fontsize=7)
-        else: ax.set_yticklabels([])
+        ax.set_ylabel("Nearer access (MSE)", fontsize=7)
         ax.text(0.04, 0.96, f"{int(lo.sum())} of {len(P)} tasks\nlower with nearer", transform=ax.transAxes, fontsize=6.5, color=TEAL, va="top")
     # e: model 1 seed spread
     title(fig, 0.33, "e", "Model 1: spread across five seeds, (max − min) / mean")
