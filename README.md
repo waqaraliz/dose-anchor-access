@@ -59,7 +59,7 @@ pip install -r requirements.txt
 | Learned dose-response models (Fig. 7, Additional file 1: Table S8) | `python analyses/learned_models/run.py u2os`, `python analyses/learned_models/run.py sc`, then `python analyses/learned_models/summarize.py` | `results/learned_models/*_model_losses.csv` and the Fig. 7 tables |
 | Additional summaries of the two screens | `python analyses/u2os_additional.py`, `python analyses/single_cell_additional.py` | printed tables |
 | Main figures | `cd figures && python figure1_overview.py` (and `figure2.py` … `figure7.py`) | `figures/output/Figure1.png` … `Figure7.png` |
-| Supplementary figures | `cd figures && python supplementary_figures.py` | `figures/output/FigureS1` … `FigureS6` (PNG, PDF, SVG) |
+| Supplementary figures | `cd figures && python supplementary_figures.py` | `figures/output/FigureS1.png` … `FigureS6.png` |
 
 The figure scripts read only the tables in `figures/source_data/`. `run.py` fits model 1 with five seeds (0–4) and 2,000 Adam steps per task and uses all available CPU cores; the U2OS run is the longer of the two. Refitting model 1 on another machine can change its losses in the fifth significant digit through floating-point differences; `summarize.py` reproduces the stored Fig. 7 tables exactly from the stored losses. Fixed random seed for all resampling: 20261201 (NumPy `default_rng`, 10,000 resamples). Tests: in `u2os/`, run `python test_analyze.py`, `python test_decode_support.py` and `python test_streaming_v2.py`; in `single_cell/`, run `python -m unittest test_metadata_mapper` (uses the public GSM7056151 hash sample sheet in `single_cell/fixtures/`).
 

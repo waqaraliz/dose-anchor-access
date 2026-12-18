@@ -1,257 +1,200 @@
-"""Schematic Supplementary Figures S1-S4."""
-from pathlib import Path
+"""Supplementary Figures S1-S4 (dose pairs, data coverage, endpoints, U2OS design)."""
+from common import *
+from matplotlib.patches import FancyBboxPatch, Circle
 
-import logging
-import matplotlib
-matplotlib.use("Agg")
-logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
-from matplotlib import pyplot as plt
-from matplotlib.patches import FancyBboxPatch
-import numpy as np
-
-DEST = Path(__file__).resolve().parent / "output"
-PAPER = "#FFFFFF"
-SOFT = "#F3F6F4"
-GRID = "#DDE5E2"
-INK = "#172629"
-SUBTLE = "#445553"
-BLUE = "#126B67"
-PALE_BLUE = "#E4F0EB"
-ORANGE = "#A84134"
-GRAY = "#687577"
-DPI = 350
-WIDTH = 7.12
-
-plt.rcParams.update({
-    "font.family": ["Arial","Liberation Sans"],
-    "font.size": 9,
-    "text.color": INK,
-    "pdf.fonttype": 42,
-    "svg.fonttype": "none",
-})
+mpl.rc_file_defaults(); apply_figure_style(); mpl.rcParams["savefig.bbox"] = "standard"
+FW = 7.09
+DOT = "#5B666B"                    # measured-dose markers, as in Fig. 2a
+PALE = "#EEF6F4"                   # pale teal panel fill
 
 
-def single_canvas(height):
-    fig = plt.figure(figsize=(WIDTH, height), facecolor=PAPER)
-    ax = fig.add_axes([.028, .025, .944, .95], xlim=(0, 1), ylim=(0, 1))
-    ax.axis("off")
+def canvas(h):
+    fig = plt.figure(figsize=(FW, h))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     return fig, ax
 
 
-def label(ax, x, y, text, size=9, color=INK, weight="normal", ha="left", va="center"):
-    return ax.text(x, y, text, ha=ha, va=va, color=color, fontsize=size, fontweight=weight)
+def title(fig, y, letter, text, x=0.02):
+    fig.text(x, y, letter, fontsize=10, fontweight="bold", va="top", color=INK)
+    fig.text(x + 0.035, y, text, fontsize=8.5, fontweight="bold", va="top", color=INK)
 
 
-def line(ax, xa, xb, y, *, color=GRID, width=.7, ls="-"):
-    ax.plot([xa, xb], [y, y], color=color, linewidth=width, linestyle=ls,
-            solid_capstyle="round", zorder=1)
+def box(ax, x, y, w, h, fc="white", ec=LIGHT, lw=0.9, r=0.012):
+    fig = ax.figure; asp = fig.get_figwidth() / fig.get_figheight()
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}",
+                                mutation_aspect=asp, fc=fc, ec=ec, lw=lw, zorder=1))
 
 
-def patch(ax, x, y, w, h, face=SOFT, edge=GRID):
-    ax.add_patch(FancyBboxPatch((x, y), w, h,
-                               boxstyle="round,pad=.004,rounding_size=.011",
-                               facecolor=face, edgecolor=edge, linewidth=.75))
+def badge(ax, x, y, n, color=TEAL, rad=0.013):
+    fig = ax.figure; asp = fig.get_figwidth() / fig.get_figheight()
+    from matplotlib.patches import Ellipse
+    ax.add_patch(Ellipse((x, y), 2 * rad, 2 * rad * asp, fc=color, ec="none", zorder=3))
+    ax.text(x, y, str(n), ha="center", va="center", fontsize=7, fontweight="bold", color="white", zorder=4)
 
 
-def save(fig, number):
-    for extension in ("png", "pdf", "svg"):
-        fig.savefig(DEST / f"FigureS{number - 4}.{extension}", dpi=DPI, facecolor=PAPER)
-    plt.close(fig)
+def arrow(ax, x0, y0, x1, y1, c=GUIDE, lw=1.1):
+    ax.annotate("", (x1, y1), xytext=(x0, y0),
+                arrowprops=dict(arrowstyle="-|>,head_length=0.45,head_width=0.22", color=c, lw=lw, shrinkA=0, shrinkB=0))
 
 
-def dose_tracks(ax, positions, doses, first_y, step, y_label, label_x, row_title):
-    for x, dose in zip(positions, doses):
-        label(ax, x, y_label, dose, size=8.4, weight="semibold", ha="center")
-    for i in range(1, len(doses) - 1):
-        y = first_y - step * (i - 1)
-        label(ax, label_x, y, f"{row_title} {doses[i]}", size=8.4, weight="medium")
-        line(ax, positions[0], positions[-1], y, color=GRID)
-        ax.plot(positions, np.full(len(doses), y), "o", color=GRAY,
-                markersize=3.0, linestyle="", zorder=2)
-        line(ax, positions[i-1], positions[i+1], y, color=BLUE, width=1.3)
-        ax.plot([positions[i-1], positions[i+1]], [y, y], "s",
-                color=BLUE, markersize=5.7, linestyle="", zorder=3)
-        ax.plot(positions[i], y, "D", markerfacecolor=PAPER, markeredgecolor=ORANGE,
-                markeredgewidth=1.2, markersize=5.8, linestyle="", zorder=4)
-    endpoint_y = first_y - step * (len(doses) - 2)
-    label(ax, label_x, endpoint_y, "Global endpoints", size=8.4, weight="medium")
-    line(ax, positions[0], positions[-1], endpoint_y, color=GRAY, width=1.1, ls=(0, (3, 2)))
-    ax.plot([positions[0], positions[-1]], [endpoint_y, endpoint_y], "^",
-            color=GRAY, markersize=6.0, linestyle="", zorder=3)
+# ---------------------------------------------------------------- S1
+def fold(a, b):
+    f = b / a
+    return f"{f:,.0f}×" if f >= 20 else f"{f:.0f}×"
+
+
+def dose_axis(fig, rect, doses, queries, ticklabels):
+    ax = fig.add_axes(rect)
+    n = len(queries); step = 1.0
+    for x in doses: ax.axvline(x, color=GRID, lw=0.8, zorder=0)
+    T = ax.get_yaxis_transform()
+    for k, qi in enumerate(queries):
+        y0 = (n - 1 - k) * step + 0.62
+        q = doses[qi]; lo, hi = doses[qi - 1], doses[qi + 1]
+        ax.plot([doses[0], doses[-1]], [y0, y0], color=LIGHT, lw=1.1, zorder=1)
+        ax.plot(doses, [y0] * len(doses), "o", color=DOT, ms=3.4, zorder=2)
+        ax.plot(q, y0, "D", color=INK, ms=6, zorder=4)
+        for yy, a, b, c, ls in ((y0 - 0.25, lo, hi, TEAL, "-"), (y0 - 0.47, doses[0], doses[-1], BRN, (0, (4, 2.5)))):
+            ax.plot([a, b], [yy, yy], color=c, lw=1.6, ls=ls, solid_capstyle="butt", zorder=3)
+            for e in (a, b): ax.plot([e, e], [yy - 0.07, yy + 0.07], color=c, lw=1.6, zorder=3)
+            ax.text(1.015, yy, fold(a, b), transform=T, fontsize=6.8, color=c, va="center", ha="left")
+        ax.plot([q, q], [y0 - 0.55, y0], color=GUIDE, lw=0.6, ls=":", zorder=0)
+        ax.text(-0.015, y0 - 0.22, f"Query {ticklabels[qi]} µM", transform=T, fontsize=7.5, color=INK, va="center", ha="right")
+    ax.set_xscale("log"); ax.set_xlim(doses[0] / 1.35, doses[-1] * 1.35); ax.set_ylim(-0.05, n * step + 0.05)
+    ax.set_yticks([]); ax.spines["left"].set_visible(False)
+    ax.set_xticks(doses); ax.set_xticklabels(ticklabels); ax.minorticks_off()
+    ax.set_xlabel("Measured concentration (µM, log scale)")
+    ax.text(1.015, n * step + 0.02, "Span", transform=T, fontsize=6.8, color=GREY, va="bottom", ha="left")
+    return ax
 
 
 def dose_geometry():
-    fig, ax = single_canvas(4.85)
-    gsm = ("0.01", "0.1", "1", "10")
-    u2os = ("0.00318", "0.01004", "0.03174", "0.10029",
-            "0.31691", "1.00144", "3.16456", "10")
-    label(ax, .027, .971, "a   GSM7056151 | Four measured concentrations", weight="bold", size=10.2)
-    label(ax, .027, .654, "b   GSE176150 | Eight measured U2OS concentrations", weight="bold", size=10.2)
-    label(ax, .027, .899, "Dose (µM)", size=8.4, weight="semibold")
-    label(ax, .027, .588, "Dose (µM)", size=8.4, weight="semibold")
-    dose_tracks(ax, np.linspace(.215, .967, 4), gsm, .841, .053, .899, .027, "Query")
-    dose_tracks(ax, np.linspace(.215, .967, 8), u2os, .527, .058, .588, .027, "Query")
-    items = [
-        (.15, "s", BLUE, BLUE, "Nearest anchors"),
-        (.41, "D", PAPER, ORANGE, "Query dose"),
-        (.63, "^", GRAY, GRAY, "Global endpoint anchors"),
+    fig = plt.figure(figsize=(FW, 6.1))
+    sc = np.array([0.01, 0.1, 1, 10.0])
+    u = np.array([0.00318, 0.01004, 0.03174, 0.10029, 0.31691, 1.00144, 3.16456, 10.0])
+    title(fig, 0.985, "a", "Single-cell screen (GSM7056151): four doses, tenfold spacing")
+    dose_axis(fig, [0.2, 0.735, 0.70, 0.17], sc, [1, 2], ["0.01", "0.1", "1", "10"])
+    title(fig, 0.615, "b", "U2OS screen (GSE176150): eight doses, about 3.2-fold spacing")
+    dose_axis(fig, [0.2, 0.085, 0.70, 0.475], u, [1, 2, 3, 4, 5, 6],
+              ["0.0032", "0.010", "0.032", "0.10", "0.32", "1.0", "3.2", "10"])
+    h = [Line2D([], [], marker="o", ls="", color=DOT, ms=3.6, label="Measured dose"),
+         Line2D([], [], marker="D", ls="", color=INK, ms=5.5, label="Held-out query dose"),
+         Line2D([], [], color=TEAL, lw=1.6, label="Nearer anchors"),
+         Line2D([], [], color=BRN, lw=1.6, ls=(0, (4, 2.5)), label="Endpoint anchors")]
+    fig.legend(handles=h, loc="upper center", bbox_to_anchor=(0.55, 0.955), ncol=4, fontsize=7,
+               handletextpad=0.4, columnspacing=1.4, handlelength=2.2)
+    save_rgb(fig, "FigureS1.png")
+
+
+# ---------------------------------------------------------------- S2
+def coverage():
+    fig = plt.figure(figsize=(FW, 4.5))
+    groups = [
+        ("a", "Deposited treatment and vehicle groups", [("Monotherapy groups", 518, 528), ("Vehicle groups", 6, 6)]),
+        ("b", "Planned and available comparisons", [("Rule × policy losses", 1500, 1584),
+                                                     ("Paired policy contrasts", 738, 792), ("Vehicle comparisons", 261, 264)]),
+        ("c", "Labels available for each comparison", [("Anchor policy, 0.1 µM", 123, 132), ("Anchor policy, 1 µM", 123, 132),
+                                                        ("Drug matching, 0.1 µM", 118, 132), ("Drug matching, 1 µM", 119, 132)]),
     ]
-    for x, shape, fill, edge, text in items:
-        ax.plot(x, .105, marker=shape, linestyle="", markersize=6.3,
-                markerfacecolor=fill, markeredgecolor=edge)
-        label(ax, x+.019, .105, text, size=8.55)
-    label(ax, .027, .029, "Dose columns are ordered by concentration. Spacing is categorical.",
-          size=8.0, color=SUBTLE)
-    save(fig, 5)
+    sub = {"c": ["Both policies and the vehicle", "", "All 48 comparisons and the target vehicle", ""]}
+    tops = [0.915, 0.68, 0.375]; heights = [0.13, 0.20, 0.265]
+    for (L, t, rows), top, hgt in zip(groups, tops, heights):
+        title(fig, top + 0.045, L, t)
+        ax = fig.add_axes([0.3, top - hgt, 0.5, hgt])
+        n = len(rows)
+        for i, (name, a, p) in enumerate(rows):
+            ax.barh(i, 100 * a / p, height=0.55, color=TF, ec=TEAL, lw=0.8, zorder=2)
+            if p > a: ax.barh(i, 100 * (p - a) / p, left=100 * a / p, height=0.55, color="white", ec=GREY, lw=0.6, hatch="////", zorder=2)
+            ax.text(103, i, f"{a:,} / {p:,}", va="center", ha="left", fontsize=7.5, fontweight="bold", color=INK)
+            ax.text(127, i, f"{100 * a / p:.1f}%", va="center", ha="left", fontsize=7, color=GREY)
+        ax.set_ylim(n - 0.5, -0.5); ax.set_xlim(0, 100)
+        ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in rows], fontsize=7.5); ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.xaxis.grid(True, color=GRID, lw=0.6, zorder=0); ax.set_axisbelow(True)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        if L == "c": ax.set_xlabel("Available (% of planned)")
+        else: ax.set_xticklabels([])
+        if L == "c":
+            ax.axhline(1.5, color=LIGHT, lw=0.8)
+    fig.legend(handles=[Patch(fc=TF, ec=TEAL, lw=0.8, label="Available"),
+                        Patch(fc="white", ec=GREY, lw=0.6, hatch="////", label="Unavailable")],
+               loc="upper right", bbox_to_anchor=(0.985, 0.995), ncol=2, fontsize=7, handlelength=1.6, columnspacing=1.2)
+    save_rgb(fig, "FigureS2.png")
 
 
-def support_badges(ax, bounds, titles, values, row_y, title_y):
-    for (left, right), title, value in zip(bounds, titles, values):
-        w = right - left
-        patch(ax, left, row_y-.036, w, .103, face=SOFT)
-        label(ax, left+.015, title_y, title, size=8.5, weight="medium")
-        label(ax, left+.015, row_y, value, size=13.0, color=BLUE, weight="semibold")
-
-
-def support_provenance():
-    fig, ax = single_canvas(4.55)
-    label(ax, .024, .965, "a   Presence of deposited treatment and vehicle groups", weight="bold", size=10.0)
-    support_badges(ax, [(.024, .498), (.518, .976)],
-                   ["Monotherapy groups present", "Vehicle groups present"],
-                   ["518 / 528", "6 / 6"], .831, .872)
-    label(ax, .024, .731, "10 missing monotherapy groups remain recorded by label and dose.", size=8.55, color=SUBTLE)
-
-    label(ax, .024, .635, "b   Planned and available comparisons", weight="bold", size=10.0)
-    x_labels = (.028, .605, .774, .968)
-    for x, head, align in zip(x_labels, ("Grid", "Available", "Unavailable", "Planned"),
-                              ("left", "right", "right", "right")):
-        label(ax, x, .568, head, size=8.45, weight="semibold", ha=align)
-    for y, values in zip((.509, .459, .409), [
-        ("Rule × policy losses", "1,500", "84", "1,584"),
-        ("Paired policy contrasts", "738", "54", "792"),
-        ("Vehicle comparisons", "261", "3", "264"),
-    ]):
-        line(ax, .024, .976, y+.024)
-        for x, value, align in zip(x_labels, values, ("left", "right", "right", "right")):
-            label(ax, x, y, value, size=8.65, ha=align)
-
-    label(ax, .024, .318, "c   Labels available for each comparison", weight="bold", size=10.0)
-    column_labels = (.028, .756, .963)
-    label(ax, column_labels[0], .249, "Comparison and data requirement", size=8.45, weight="semibold")
-    label(ax, column_labels[1], .249, "0.1 µM", size=8.45, weight="semibold", ha="right")
-    label(ax, column_labels[2], .249, "1 µM", size=8.45, weight="semibold", ha="right")
-    for y, (name, support, q01, q1) in zip((.177, .091), [
-        ("Anchor-policy comparison", "Both policies and vehicle", "123 / 132", "123 / 132"),
-        ("Drug matching across labels", "All 48 comparisons and the target vehicle", "118 / 132", "119 / 132"),
-    ]):
-        line(ax, .024, .976, y+.036)
-        label(ax, column_labels[0], y+.008, name, size=8.7, weight="medium")
-        label(ax, column_labels[0], y-.020, support, size=8.0, color=SUBTLE)
-        label(ax, column_labels[1], y, q01, size=9.0, weight="semibold", color=BLUE, ha="right")
-        label(ax, column_labels[2], y, q1, size=9.0, weight="semibold", color=BLUE, ha="right")
-    label(ax, .024, .013, "Counts describe data availability, not independent biological replicates.",
-          size=8.0, color=SUBTLE)
-    save(fig, 6)
-
-
-def process_box(ax, left, y, width, title, details):
-    patch(ax, left, y, width, .138)
-    label(ax, left+.016, y+.103, title, weight="semibold", size=9.05)
-    for i, text in enumerate(details):
-        label(ax, left+.016, y+.065-i*.031, text, color=SUBTLE, size=8.0)
-
-
-def vertical_arrow(ax, x, top, bottom):
-    ax.annotate("", (x, bottom), xytext=(x, top),
-                arrowprops={"arrowstyle": "-|>", "linewidth": .85, "color": GRAY,
-                            "shrinkA": 0, "shrinkB": 0})
-
-
-def endpoint_provenance():
-    fig, ax = single_canvas(4.70)
-    lefts = (.024, .518)
-    w = .458
-    label(ax, lefts[0], .970, "a   GSM7056151 assigned-cell endpoint", size=10.0, weight="bold")
-    label(ax, lefts[1], .970, "b   GSE176150 U2OS bulk-well endpoint", size=10.0, weight="bold")
-    for left, panels in zip(lefts, [
-        [
-            ("Normalize each assigned cell", ["For positive-library cells, divide by", "the sum over all 58,347 features."]),
-            ("Average cells within group", ["Equal weight by cell within context,", "replicate label, drug and dose."]),
-            ("Build fixed reference prediction", ["Use anchors from the same replicate label", "or, for drug matching, the opposite label."]),
-            ("Summarize query errors", ["MSE over all features. Weight", "labels equally."]),
-        ],
-        [
-            ("Normalize each annotated well", ["For positive-library wells, divide by", "the sum over 58,691 non-ERCC features."]),
-            ("Average wells, then plates", ["Within each drug/dose, average wells", "within plate, then three plates per preparation."]),
-            ("Build fixed reference prediction", ["Use drug-matched or other-drug", "anchors from the same preparation."]),
-            ("Summarize query errors", ["MSE over non-ERCC features. Average", "six queries per drug, then 14 drugs per preparation."]),
-        ],
-    ]):
-        for i, ((heading, details), y) in enumerate(zip(panels, (.776, .593, .410, .227))):
-            process_box(ax, left, y, w, heading, details)
-            if i != len(panels)-1:
-                vertical_arrow(ax, left+w/2, y-.004, y-.036)
-    for left, start, end in [
-        (lefts[0], "Two replicate labels per condition.", "Their preparation history is unresolved."),
-        (lefts[1], "The complete panel has three preparations.", "Preparations are treated as independent, as reported."),
-    ]:
-        patch(ax, left, .084, w, .085, face=PALE_BLUE)
-        label(ax, left+.016, .138, start, weight="semibold", size=8.3)
-        label(ax, left+.016, .106, end, color=SUBTLE, size=7.9)
-    label(ax, .024, .025, "Each screen is scored on its own features.",
-          color=SUBTLE, size=8.1)
-    save(fig, 7)
-
-
-
-
-
-def evidence_chronology():
-    fig, ax = single_canvas(4.35)
-    label(ax, .024, .966, "a   GSE176150 fixed-reference evaluation", size=10.2, weight="bold")
-    label(ax, .024, .904, "Earlier GSM7056151 evidence informed the source and primary rule.", size=8.6, color=SUBTLE)
-    x0, dx, width = .024, .245, .215
-    stages = [
-        ("Select study and rule", ["Use the public U2OS", "screen and choose", "concentration-linear", "interpolation as primary."]),
-        ("Specify protocol", ["Fix same-preparation", "anchors, complete-panel", "requirements and the", "preparation sign test."]),
-        ("Acquire and evaluate", ["Use the nine source", "plate files and carry out", "the fixed-reference", "comparison."]),
-        ("Check arithmetic", ["Recompute selected", "losses and group means", "with a separate", "implementation."]),
+# ---------------------------------------------------------------- S3
+def endpoints():
+    fig, ax = canvas(5.0)
+    cols = [
+        (0.02, "a", "Single-cell screen: assigned-cell endpoint", "GSM7056151 · 58,347 features", [
+            ("Normalize each assigned cell", "Positive-library cells; divide each by\nits sum over all 58,347 features"),
+            ("Average cells within group", "Equal weight per cell within cell line,\nreplicate label, drug and dose"),
+            ("Build fixed reference prediction", "Anchors from the same replicate label, or\nfrom the opposite label for drug matching"),
+            ("Summarize query errors", "MSE over all features; labels\nweighted equally")],
+         ("Two replicate labels per condition", "Their preparation history is unresolved")),
+        (0.515, "b", "U2OS screen: bulk-well endpoint", "GSE176150 · 58,691 non-ERCC features", [
+            ("Normalize each annotated well", "Positive-library wells; divide each by\nits sum over 58,691 non-ERCC features"),
+            ("Average wells, then plates", "Per drug and dose: wells within plate,\nthen three plates per preparation"),
+            ("Build fixed reference prediction", "Drug-matched or other-drug anchors\nfrom the same preparation"),
+            ("Summarize query errors", "MSE over non-ERCC features; six queries\nper drug, then 14 drugs per preparation")],
+         ("Three culture preparations", "Treated as independent, as reported by the source study")),
     ]
-    for i, (heading, lines) in enumerate(stages):
-        left = x0 + i*dx
-        patch(ax, left, .53, width, .283, face=SOFT if i != 1 else PALE_BLUE)
-        label(ax, left+.013, .767, heading, size=8.5, weight="semibold")
-        for j, text in enumerate(lines):
-            label(ax, left+.013, .706-j*.043, text, size=7.9, color=SUBTLE)
-        if i != len(stages)-1:
-            ax.annotate("", (left+dx-.004, .671), xytext=(left+width+.004, .671),
-                        arrowprops={"arrowstyle": "-|>", "color": GRAY,
-                                    "linewidth": .8, "shrinkA": 0, "shrinkB": 0})
-    label(ax, .024, .467, "Protocol and completeness rules were fixed before expression-file acquisition.",
-          size=8.55, color=BLUE, weight="semibold")
-
-    label(ax, .024, .36, "b   Experimental and scoring hierarchy", size=10.2, weight="bold")
-    for left, title, details in [
-        (.024, "Culture preparation",
-         ["Three reported preparations contribute one sign each."]),
-        (.518, "Within each preparation",
-         ["Three plates · 14 drugs · six interior doses."]),
-    ]:
-        patch(ax, left, .101, .458, .190, face=SOFT)
-        label(ax, left+.015, .240, title, size=9.0, weight="semibold")
-        label(ax, left+.015, .174, details[0], size=7.8, color=SUBTLE)
-    label(ax, .024, .035, "Wells and plates contribute to the preparation means. The sign test uses the preparation contrasts.",
-          size=8.1, color=SUBTLE)
-    save(fig, 8)
+    W = 0.465
+    for x, L, t, s, steps, unit in cols:
+        fig.text(x, 0.985, L, fontsize=10, fontweight="bold", va="top", color=INK)
+        fig.text(x + 0.035, 0.985, t, fontsize=8.5, fontweight="bold", va="top", color=INK)
+        ax.text(x + 0.035, 0.94, s, fontsize=7, color=GREY, va="top")
+        ys = [0.765, 0.59, 0.415, 0.24]; bh = 0.135
+        for i, ((h, d), y) in enumerate(zip(steps, ys)):
+            box(ax, x + 0.005, y, W, bh)
+            badge(ax, x + 0.04, y + bh / 2, i + 1)
+            ax.text(x + 0.07, y + bh * 0.74, h, fontsize=8, fontweight="bold", color=INK, va="center")
+            ax.text(x + 0.07, y + bh * 0.33, d, fontsize=6.9, color=GREY, va="center", linespacing=1.3)
+            if i < 3: arrow(ax, x + 0.005 + W / 2, y - 0.003, x + 0.005 + W / 2, ys[i + 1] + bh + 0.006)
+        box(ax, x + 0.005, 0.03, W, 0.135, fc=PALE, ec=TEAL, lw=0.9)
+        ax.text(x + 0.03, 0.135, "Independent unit", fontsize=6.8, color=TEAL, fontweight="bold", va="center")
+        ax.text(x + 0.03, 0.098, unit[0], fontsize=8, fontweight="bold", color=INK, va="center")
+        ax.text(x + 0.03, 0.065, unit[1], fontsize=6.9, color=GREY, va="center")
+    save_rgb(fig, "FigureS3.png")
 
 
-
-
+# ---------------------------------------------------------------- S4
+def design():
+    fig, ax = canvas(4.0)
+    title(fig, 0.985, "a", "U2OS comparison: order of decisions")
+    stages = [("Select study and rule", "Public U2OS screen;\nconcentration-linear\nrule as primary"),
+              ("Specify protocol", "Same-preparation anchors,\ncomplete-panel rules,\npreparation sign test"),
+              ("Acquire and evaluate", "Nine source plate files;\nfixed-reference\ncomparison"),
+              ("Check arithmetic", "Selected losses and group\nmeans recomputed by a\nseparate implementation")]
+    xs = [0.27, 0.465, 0.675, 0.875]; yl = 0.75
+    ax.plot([xs[0], xs[-1]], [yl, yl], color=LIGHT, lw=2, zorder=1)
+    for i, (x, (h, d)) in enumerate(zip(xs, stages)):
+        badge(ax, x, yl, i + 1, color=TEAL if i < 2 else INK, rad=0.016)
+        ax.text(x, yl + 0.06, h, ha="center", va="bottom", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x, yl - 0.05, d, ha="center", va="top", fontsize=6.9, color=GREY, linespacing=1.35)
+    xm = (xs[1] + xs[2]) / 2
+    ax.plot([xm, xm], [0.6, 0.9], color=BRN, lw=1.1, ls=(0, (3, 2)), zorder=0)
+    ax.text(xm, 0.585, "Protocol fixed before U2OS\nexpression files were accessed", ha="center", va="top",
+            fontsize=7, color=BRN, fontweight="bold", linespacing=1.3)
+    box(ax, 0.02, yl - 0.06, 0.135, 0.12, fc=PALE, ec=LIGHT)
+    ax.text(0.0875, yl, "Earlier\nsingle-cell\nresults", ha="center", fontsize=6.8, color=TEAL, va="center", linespacing=1.25)
+    arrow(ax, 0.157, yl, xs[0] - 0.02, yl)
+    # b
+    title(fig, 0.43, "b", "Experimental and scoring units")
+    box(ax, 0.33, 0.27, 0.34, 0.08, fc=PALE, ec=TEAL)
+    ax.text(0.5, 0.31, "Exact sign test over three preparations", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
+    for k, x in enumerate([0.18, 0.5, 0.82]):
+        arrow(ax, x, 0.19, 0.5 + (x - 0.5) * 0.35, 0.27, c=GUIDE)
+        box(ax, x - 0.135, 0.03, 0.27, 0.16)
+        ax.text(x, 0.155, f"Preparation {k + 1}", ha="center", va="center", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x, 0.11, "one nearer vs endpoint contrast", ha="center", va="center", fontsize=6.8, color=TEAL)
+        ax.text(x, 0.065, "3 plates · 14 drugs · 6 queries", ha="center", va="center", fontsize=6.8, color=GREY)
+    save_rgb(fig, "FigureS4.png")
 
 
 def draw_schematics():
-    dose_geometry()
-    support_provenance()
-    endpoint_provenance()
-    evidence_chronology()
+    dose_geometry(); coverage(); endpoints(); design()
 
+
+if __name__ == "__main__":
+    draw_schematics()
