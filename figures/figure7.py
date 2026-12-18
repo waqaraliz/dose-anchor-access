@@ -4,7 +4,7 @@ Reads the result tables written by analyses/learned_models.py and the panel
 tables derived from them. Run from the figures/ directory of the repository:
     python figure7.py
 """
-from common import *   # noqa: F401,F403  (style, palette, save_rgb, source paths)
+from common import *
 import numpy as np, pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
