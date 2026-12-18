@@ -15,8 +15,10 @@ def canvas(h):
 
 
 def title(fig, y, letter, text, x=0.02):
-    fig.text(x, y, letter, fontsize=10, fontweight="bold", va="top", color=INK)
-    fig.text(x + 0.035, y, text, fontsize=8.5, fontweight="bold", va="top", color=INK)
+    # letter and title share one baseline (cap height of the 10-pt letter below y)
+    yb = y - 7.6 / (72 * fig.get_figheight())
+    fig.text(x, yb, letter, fontsize=10, fontweight="bold", va="baseline", color=INK)
+    fig.text(x + 0.035, yb, text, fontsize=8.5, fontweight="bold", va="baseline", color=INK)
 
 
 def box(ax, x, y, w, h, fc="white", ec=LIGHT, lw=0.9, r=0.012):
@@ -132,12 +134,12 @@ def profile(ax, x, y, w, h, hs=PROF, color=INK, ec=None, lw=0):
         ax.add_patch(Rectangle((x + i * bw + bw * 0.12, y), bw * 0.76, h * v, fc=color, ec=ec or color, lw=lw, zorder=3))
 
 
-def plate(ax, x, y, w, h, rows=4, cols=6, fill=TF, ec=TEAL):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.004", fc="white", ec=GREY, lw=0.6, zorder=3))
+def plate(ax, x, y, w, h, rows=4, cols=6, fill=TF, ec=TEAL, z=3):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.004", fc="white", ec=GREY, lw=0.6, zorder=z))
     for r in range(rows):
         for c in range(cols):
             ax.add_patch(Rectangle((x + w * (0.08 + 0.84 * c / cols), y + h * (0.1 + 0.8 * r / rows)), w * 0.84 / cols * 0.7, h * 0.8 / rows * 0.7,
-                                   fc=fill, ec="none", zorder=4))
+                                   fc=fill, ec="none", zorder=z + 0.5))
 
 
 def mini_anchor(ax, x0, x1, yc, dy):
@@ -200,10 +202,20 @@ def endpoints():
     ]
     W = 0.465
     for x, L, t, s, steps, unit in cols:
-        fig.text(x, 0.985, L, fontsize=10, fontweight="bold", va="top", color=INK)
-        fig.text(x + 0.035, 0.985, t, fontsize=8.5, fontweight="bold", va="top", color=INK)
-        ax.text(x + 0.035, 0.94, s, fontsize=7, color=GREY, va="top")
-        ys = [0.765, 0.59, 0.415, 0.24]; bh = 0.135
+        title(fig, 0.985, L, t, x=x)
+        ax.text(x + 0.035, 0.925, s, fontsize=7, color=GREY, va="center")
+        shades = ["#ECEFEF", "#C9CFD0", "#9AA3A6", "#6B767A", "#3D484D"]
+        if L == "a":   # vehicle + four doses, tenfold steps (as in Fig. 1a)
+            from matplotlib.patches import Ellipse
+            for j, c in enumerate(shades):
+                ax.add_patch(Ellipse((x + 0.302 + j * 0.03, 0.925), 0.024, 0.024 * FW / 5.2 * 0.75, fc=c, ec=GREY, lw=0.5, zorder=3))
+            ax.text(x + 0.47, 0.925, "dose", fontsize=6, color=GREY, va="center", ha="right")
+        else:          # vehicle + eight doses, ~3.2-fold steps
+            cm = mpl.colors.LinearSegmentedColormap.from_list("g", [shades[0], shades[-1]])
+            for j in range(9):
+                ax.add_patch(Rectangle((x + 0.302 + j * 0.0145, 0.912), 0.012, 0.026, fc=cm(j / 8), ec=GREY, lw=0.4, zorder=3))
+            ax.text(x + 0.47, 0.925, "dose", fontsize=6, color=GREY, va="center", ha="right")
+        ys = [0.745, 0.57, 0.395, 0.22]; bh = 0.135
         for i, ((h, d, kind), y) in enumerate(zip(steps, ys)):
             box(ax, x + 0.005, y, W, bh)
             badge(ax, x + 0.04, y + bh / 2, i + 1)
@@ -229,45 +241,73 @@ def endpoints():
 
 
 # ---------------------------------------------------------------- S4
+def stage_icon(ax, kind, x, y, asp):
+    from matplotlib.patches import Ellipse
+    if kind == "select":      # magnifier over a dose series
+        ax.plot([x - 0.034, x + 0.022], [y - 0.006, y - 0.006], color=LIGHT, lw=1.0, zorder=2)
+        for j in range(5):
+            ax.plot(x - 0.034 + j * 0.014, y - 0.006, "o", ms=2.4, color=INK, zorder=3)
+        ax.add_patch(Ellipse((x + 0.003, y + 0.002), 0.022, 0.022 * asp, fc="white", ec=TEAL, lw=1.2, zorder=4, alpha=0.85))
+        ax.plot([x + 0.003, x - 0.011, x + 0.017], [y + 0.002, y + 0.002, y + 0.002], alpha=0)
+        ax.plot([x + 0.011, x + 0.022], [y + 0.002 - 0.008 * asp, y + 0.002 - 0.018 * asp], color=TEAL, lw=1.7, solid_capstyle="round", zorder=4)
+    elif kind == "protocol":  # document with checked items
+        ax.add_patch(FancyBboxPatch((x - 0.018, y - 0.028 * asp / 2.4), 0.036, 0.06 * asp / 2.4, boxstyle="round,pad=0,rounding_size=0.003",
+                                    fc="white", ec=GREY, lw=0.7, zorder=3))
+        for j in range(3):
+            yy = y + (0.018 - j * 0.018) * asp / 2.4
+            ax.plot([x - 0.012, x - 0.007, x - 0.002], [yy, yy - 0.004 * asp / 2.4, yy + 0.006 * asp / 2.4], color=TEAL, lw=0.9, zorder=4)
+            ax.plot([x + 0.002, x + 0.013], [yy, yy], color=GREY, lw=0.8, zorder=4)
+    elif kind == "acquire":   # plate files
+        for j in (2, 1, 0):
+            plate(ax, x - 0.036 + j * 0.012, y - 0.024 + j * 0.012, 0.046, 0.036, rows=3, cols=6, z=3 + (2 - j))
+    elif kind == "check":     # two implementations agree
+        for dx_ in (-0.034, 0.010):
+            ax.add_patch(FancyBboxPatch((x + dx_, y - 0.02), 0.024, 0.045, boxstyle="round,pad=0,rounding_size=0.003", fc="white", ec=GREY, lw=0.7, zorder=3))
+            for j in range(3):
+                ax.plot([x + dx_ + 0.005, x + dx_ + 0.005 + (0.014 if j != 1 else 0.009)], [y + 0.012 - j * 0.011] * 2, color=INK, lw=0.8, zorder=4)
+        ax.text(x, y + 0.002, "=", ha="center", va="center", fontsize=8, fontweight="bold", color=TEAL, zorder=4)
+
+
 def design():
-    fig, ax = canvas(4.3)
+    H = 4.8; asp = FW / H
+    fig, ax = canvas(H)
     title(fig, 0.985, "a", "U2OS comparison: order of decisions")
-    stages = [("Select study and rule", "Public U2OS screen;\nconcentration-linear\nrule as primary"),
-              ("Specify protocol", "Same-preparation anchors,\ncomplete-panel rules,\npreparation sign test"),
-              ("Acquire and evaluate", "Nine source plate files;\nfixed-reference\ncomparison"),
-              ("Check arithmetic", "Selected losses and group\nmeans recomputed by a\nseparate implementation")]
-    xs = [0.27, 0.465, 0.675, 0.875]; yl = 0.75
+    stages = [("Select study and rule", "Public U2OS screen;\nconcentration-linear\nrule as primary", "select"),
+              ("Specify protocol", "Same-preparation anchors,\ncomplete-panel rules,\npreparation sign test", "protocol"),
+              ("Acquire and evaluate", "Nine source plate files;\nfixed-reference\ncomparison", "acquire"),
+              ("Check arithmetic", "Selected losses and group\nmeans recomputed by a\nseparate implementation", "check")]
+    xs = [0.27, 0.465, 0.675, 0.875]; yl = 0.705
     xm = (xs[1] + xs[2]) / 2
-    # phases
-    box(ax, 0.185, 0.575, xm - 0.19, 0.335, fc=PALE, ec="none")
-    box(ax, xm + 0.005, 0.575, 0.975 - xm, 0.335, fc="#F4F5F5", ec="none")
-    ax.text(0.2, 0.89, "Before U2OS expression data were opened", fontsize=6.6, color=TEAL, fontweight="bold", va="center")
-    ax.text(xm + 0.02, 0.89, "After data access", fontsize=6.6, color=GREY, fontweight="bold", va="center")
+    box(ax, 0.185, 0.555, xm - 0.19, 0.375, fc=PALE, ec="none")
+    box(ax, xm + 0.005, 0.555, 0.975 - xm, 0.375, fc="#F4F5F5", ec="none")
+    ax.text(0.2, 0.905, "Before U2OS expression data were opened", fontsize=6.6, color=TEAL, fontweight="bold", va="center")
+    ax.text(xm + 0.02, 0.905, "After data access", fontsize=6.6, color=GREY, fontweight="bold", va="center")
     ax.plot([xs[0], xs[-1]], [yl, yl], color=LIGHT, lw=2, zorder=1)
-    for i, (x, (h, d)) in enumerate(zip(xs, stages)):
+    for i, (x, (h, d, kind)) in enumerate(zip(xs, stages)):
+        stage_icon(ax, kind, x, 0.835, asp)
         badge(ax, x, yl, i + 1, color=TEAL if i < 2 else INK, rad=0.016)
-        ax.text(x, yl + 0.055, h, ha="center", va="bottom", fontsize=8, fontweight="bold", color=INK)
-        ax.text(x, yl - 0.05, d, ha="center", va="top", fontsize=6.9, color=GREY, linespacing=1.35)
-    ax.plot([xm, xm], [0.53, 0.93], color=BRN, lw=1.1, ls=(0, (3, 2)), zorder=2)
-    ax.text(xm, 0.52, "Protocol fixed before U2OS\nexpression files were accessed", ha="center", va="top",
+        ax.text(x, yl + 0.05, h, ha="center", va="bottom", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x, yl - 0.045, d, ha="center", va="top", fontsize=6.9, color=GREY, linespacing=1.35)
+    ax.plot([xm, xm], [0.5, 0.95], color=BRN, lw=1.1, ls=(0, (3, 2)), zorder=2)
+    ax.text(xm, 0.49, "Protocol fixed before U2OS\nexpression files were accessed", ha="center", va="top",
             fontsize=7, color=BRN, fontweight="bold", linespacing=1.3)
-    box(ax, 0.02, yl - 0.06, 0.135, 0.12, fc=PALE, ec=LIGHT)
+    box(ax, 0.02, yl - 0.055, 0.135, 0.11, fc=PALE, ec=LIGHT)
     ax.text(0.0875, yl, "Earlier\nsingle-cell\nresults", ha="center", fontsize=6.8, color=TEAL, va="center", linespacing=1.25)
     arrow(ax, 0.157, yl, xs[0] - 0.02, yl)
     # b
-    title(fig, 0.405, "b", "Experimental and scoring units")
-    box(ax, 0.3, 0.25, 0.4, 0.085, fc=PALE, ec=TEAL)
-    ax.text(0.5, 0.2925, "Exact sign test over three preparation contrasts", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
+    title(fig, 0.385, "b", "Experimental and scoring units")
+    box(ax, 0.3, 0.235, 0.4, 0.075, fc=PALE, ec=TEAL)
+    ax.text(0.5, 0.2725, "Exact sign test over three preparation contrasts", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
     for k, (x, mk) in enumerate(zip([0.18, 0.5, 0.82], "o^s")):
-        arrow(ax, x, 0.185, 0.5 + (x - 0.5) * 0.4, 0.25, c=GUIDE)
-        box(ax, x - 0.15, 0.02, 0.3, 0.165)
-        ax.plot(x - 0.115, 0.152, mk, ms=4.6, color=INK, zorder=4)
-        ax.text(x - 0.095, 0.152, f"Preparation {k + 1}", ha="left", va="center", fontsize=8, fontweight="bold", color=INK)
-        ax.text(x - 0.13, 0.105, "nearer vs endpoint\ncontrast", ha="left", va="center", fontsize=6.6, color=TEAL, linespacing=1.2)
-        ax.text(x - 0.13, 0.05, "14 drugs · 6 queries", ha="left", va="center", fontsize=6.6, color=GREY)
+        arrow(ax, x, 0.17, 0.5 + (x - 0.5) * 0.4, 0.235, c=GUIDE)
+        box(ax, x - 0.15, 0.02, 0.3, 0.15)
+        ax.plot(x - 0.115, 0.14, mk, ms=4.6, color=INK, zorder=4)
+        ax.text(x - 0.095, 0.14, f"Preparation {k + 1}", ha="left", va="center", fontsize=8, fontweight="bold", color=INK)
+        ax.text(x - 0.13, 0.097, "nearer vs endpoint\ncontrast", ha="left", va="center", fontsize=6.6, color=TEAL, linespacing=1.2)
+        ax.text(x - 0.13, 0.045, "14 drugs · 6 queries", ha="left", va="center", fontsize=6.6, color=GREY)
         for j in range(3):
-            plate(ax, x + 0.012 + j * 0.044, 0.07, 0.038, 0.07, rows=4, cols=6)
-        ax.text(x + 0.078, 0.045, "3 plates", ha="center", va="center", fontsize=6.2, color=GREY)
+            plate(ax, x + 0.012 + j * 0.044, 0.065, 0.038, 0.062, rows=4, cols=6)
+        ax.text(x + 0.078, 0.042, "3 plates", ha="center", va="center", fontsize=6.2, color=GREY)
     save_rgb(fig, "FigureS4.png")
 
 

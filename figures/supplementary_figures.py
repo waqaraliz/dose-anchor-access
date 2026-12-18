@@ -14,8 +14,10 @@ def tab(n):
 
 
 def title(fig, y, letter, text, x=0.02):
-    fig.text(x, y, letter, fontsize=10, fontweight="bold", va="top", color=INK)
-    fig.text(x + 0.035, y, text, fontsize=8.5, fontweight="bold", va="top", color=INK)
+    # letter and title share one baseline (cap height of the 10-pt letter below y)
+    yb = y - 7.6 / (72 * fig.get_figheight())
+    fig.text(x, yb, letter, fontsize=10, fontweight="bold", va="baseline", color=INK)
+    fig.text(x + 0.035, yb, text, fontsize=8.5, fontweight="bold", va="baseline", color=INK)
 
 
 def sign_counts():

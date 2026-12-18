@@ -20,8 +20,10 @@ QLAB = ["0.010", "0.032", "0.10", "0.32", "1.0", "3.2"]
 
 
 def title(fig, y, letter, text, x=0.02):
-    fig.text(x, y, letter, fontsize=10, fontweight="bold", va="top", color=INK)
-    fig.text(x + 0.035, y, text, fontsize=8.5, fontweight="bold", va="top", color=INK)
+    # letter and title share one baseline (cap height of the 10-pt letter below y)
+    yb = y - 7.6 / (72 * fig.get_figheight())
+    fig.text(x, yb, letter, fontsize=10, fontweight="bold", va="baseline", color=INK)
+    fig.text(x + 0.035, yb, text, fontsize=8.5, fontweight="bold", va="baseline", color=INK)
 
 
 def clean(ax, grid="x"):
@@ -97,7 +99,7 @@ def s8_heatmaps():
     norm = TwoSlopeNorm(vmin=-4.5, vcenter=0, vmax=1.5)
     for k, b in enumerate((1, 2, 3)):
         x0 = 0.2 + k * 0.205
-        title(fig, 0.985, "abc"[k], f"Preparation {b}", x=x0 - 0.035 if k else 0.02)
+        title(fig, 0.985, "abc"[k], f"Preparation {b}", x=x0 - 0.035)
         ax = fig.add_axes([x0, 0.27, 0.19, 0.63])
         M = W[W.batch == b].pivot(index="treatment", columns="query_uM", values="r").reindex(order)
         Z = np.log2(M.values)
@@ -229,7 +231,7 @@ def s10_robustness():
     T = cx.get_yaxis_transform()
     for yy, d in ((-0.7, "0.1 µM"), (2.8, "1 µM")): cx.text(-0.62, yy, d, transform=T, fontsize=7.5, fontweight="bold", color=INK, va="center")
     # d: drug-only vs drug + cell-line resampling
-    title(fig, 0.535, "d", "Single-cell: resampling unit", x=0.62)
+    title(fig, 0.535, "d", "Single-cell: resampling unit", x=0.69)
     dx = fig.add_axes([0.74, 0.09, 0.23, 0.38])
     for y, (q, m) in zip(ys, rows):
         b = BS[np.isclose(BS.query_uM, float(q)) & (BS.rule == RS[m])].iloc[0]; t = R["sc"]["twoway"][f"{q}_{m}"]
@@ -254,7 +256,7 @@ def s11_models():
     panels = [("a", "U2OS, Model 1", U, "model1"), ("b", "U2OS, Model 2", U, "model2"), ("c", "Single-cell, Model 1", S, "model1"), ("d", "Single-cell, Model 2", S, "model2")]
     for k, (L_, t, D, col) in enumerate(panels):
         x0 = 0.09 + k * 0.235
-        title(fig, 0.985, L_, t, x=x0 - 0.07)
+        title(fig, 0.985, L_, t, x=x0 - 0.07 if k == 0 else x0 - 0.035)
         ax = fig.add_axes([x0, 0.47, 0.18, 0.42])
         P = D.pivot_table(index=["unit", "drug", "query"], columns="policy", values=col)
         lo = P.nearer < P.endpoint
@@ -265,6 +267,7 @@ def s11_models():
         ax.set_xticks([1e-11, 1e-9, 1e-7]); ax.set_yticks([1e-11, 1e-9, 1e-7]); clean(ax, None)
         ax.set_xlabel("Endpoint access (MSE)", fontsize=7)
         if k == 0: ax.set_ylabel("Nearer access (MSE)", fontsize=7)
+        else: ax.set_yticklabels([])
         ax.text(0.04, 0.96, f"{int(lo.sum())} of {len(P)} tasks\nlower with nearer", transform=ax.transAxes, fontsize=6.5, color=TEAL, va="top")
     # e: model 1 seed spread
     title(fig, 0.33, "e", "Model 1: spread across five seeds, (max − min) / mean")
