@@ -98,9 +98,9 @@ def s8_heatmaps():
     fig = plt.figure(figsize=(FW, 4.6))
     norm = TwoSlopeNorm(vmin=-4.5, vcenter=0, vmax=1.5)
     for k, b in enumerate((1, 2, 3)):
-        x0 = 0.2 + k * 0.205
+        x0 = 0.19 + k * 0.225
         title(fig, 0.985, "abc"[k], f"Preparation {b}", x=x0 - 0.035)
-        ax = fig.add_axes([x0, 0.27, 0.19, 0.63])
+        ax = fig.add_axes([x0, 0.27, 0.18, 0.63])
         M = W[W.batch == b].pivot(index="treatment", columns="query_uM", values="r").reindex(order)
         Z = np.log2(M.values)
         ax.imshow(Z, cmap=DIV, norm=norm, aspect="auto")
@@ -114,13 +114,13 @@ def s8_heatmaps():
         for s in ax.spines.values(): s.set_visible(False)
         n1 = int((M.values < 1).sum()); ax.text(2.5, -0.75, f"{n1} of 84 pairs below 1", ha="center", va="bottom", fontsize=6.8, color=TEAL)
         if k == 1: ax.set_xlabel("Query dose (µM)", labelpad=3)
-    title(fig, 0.985, "d", "Per query", x=0.82)
-    dx = fig.add_axes([0.86, 0.27, 0.12, 0.63])
+    title(fig, 0.985, "d", "Per query", x=0.845)
+    dx = fig.add_axes([0.88, 0.27, 0.095, 0.63])
     for k, b in enumerate((1, 2, 3)):
         M = W[W.batch == b].pivot(index="treatment", columns="query_uM", values="r")
         dx.plot((M.values < 1).sum(0), np.arange(6) + (k - 1) * 0.25, SH[b], ms=3.4, color=INK, ls="", zorder=3)
     dx.set_ylim(5.6, -0.6); dx.set_yticks(range(6)); dx.set_yticklabels(QLAB, fontsize=6.5); dx.set_xlim(0, 14.5); dx.set_xticks([0, 7, 14])
-    dx.set_xlabel("Drugs below 1 (of 14)", fontsize=7); clean(dx); dx.tick_params(axis="y", length=0)
+    dx.set_xlabel("Drugs below 1\n(of 14)", fontsize=7); clean(dx); dx.tick_params(axis="y", length=0)
     cax = fig.add_axes([0.3, 0.05, 0.3, 0.022])
     cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=DIV), cax=cax, orientation="horizontal")
     cb.set_ticks(np.log2([1 / 16, 1 / 4, 1 / 2, 1, 2])); cb.set_ticklabels(["1/16", "1/4", "1/2", "1", "2"]); cb.outline.set_linewidth(0.5)
@@ -145,8 +145,8 @@ def s9_vehicle():
     fig = plt.figure(figsize=(FW, 4.4))
     for k, r in enumerate(RULES):
         x0 = 0.2 + k * 0.265
-        title(fig, 0.985, "abc"[k], RLAB[r], x=x0 - 0.035 if k else 0.02)
-        ax = fig.add_axes([x0, 0.12, 0.235, 0.74])
+        title(fig, 0.985, "abc"[k], RLAB[r], x=x0 - 0.035)
+        ax = fig.add_axes([x0, 0.12, 0.225, 0.74])
         d = D[D.method == r].set_index("treatment").reindex(order)
         for i, (dn, row) in enumerate(d.iterrows()):
             ax.plot([row.e, row.n], [i, i], color=LIGHT, lw=1.6, zorder=1)
@@ -257,7 +257,7 @@ def s11_models():
     for k, (L_, t, D, col) in enumerate(panels):
         x0 = 0.09 + k * 0.235
         title(fig, 0.985, L_, t, x=x0 - 0.07 if k == 0 else x0 - 0.035)
-        ax = fig.add_axes([x0, 0.47, 0.18, 0.42])
+        ax = fig.add_axes([x0, 0.5, 0.18, 0.42])
         P = D.pivot_table(index=["unit", "drug", "query"], columns="policy", values=col)
         lo = P.nearer < P.endpoint
         ax.plot(P.endpoint[lo] , P.nearer[lo], "o", ms=2.2, color=TEAL, alpha=0.6, mew=0)
@@ -284,7 +284,7 @@ def s11_models():
     ex.tick_params(axis="y", length=0); ex.spines["left"].set_visible(False); clean(ex)
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=TEAL, ms=3.5, label="Lower error with nearer access"),
                         Line2D([], [], marker="o", ls="", mfc="white", mec=BRN, ms=3.5, label="Higher error with nearer access")],
-               loc="upper center", bbox_to_anchor=(0.55, 0.945), ncol=2, fontsize=7)
+               loc="upper center", bbox_to_anchor=(0.55, 0.405), ncol=2, fontsize=7)
     save_rgb(fig, "FigureS11.png")
 
 
