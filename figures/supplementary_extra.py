@@ -144,26 +144,26 @@ def s9_vehicle():
     order = list(D[D.method == "concentration_linear"].sort_values("n").treatment)
     fig = plt.figure(figsize=(FW, 4.4))
     for k, r in enumerate(RULES):
-        x0 = 0.2 + k * 0.265
-        title(fig, 0.985, "abc"[k], RLAB[r], x=x0 - 0.035)
-        ax = fig.add_axes([x0, 0.12, 0.225, 0.74])
+        x0 = 0.135 + k * 0.3
+        title(fig, 0.985, "abc"[k], RLAB[r], x=x0 - 0.12)
+        ax = fig.add_axes([x0, 0.12, 0.2, 0.74])
         d = D[D.method == r].set_index("treatment").reindex(order)
         for i, (dn, row) in enumerate(d.iterrows()):
             ax.plot([row.e, row.n], [i, i], color=LIGHT, lw=1.6, zorder=1)
             ax.plot(row.e, i, "s", ms=4.2, mfc=BF, mec=BRN, mew=0.8, zorder=3)
             ax.plot(row.n, i, "o", ms=4.4, mfc=TF, mec=TEAL, mew=0.9, zorder=4)
         ax.axvline(1, color=REF, lw=0.9, ls="--", zorder=0)
-        ax.set_xscale("log"); ax.set_xlim(0.015, 12); ax.set_xticks([0.03, 0.1, 0.3, 1, 3, 10]); ax.set_xticklabels(["0.03", "0.1", "0.3", "1", "3", "10"]); ax.minorticks_off()
+        ax.set_xscale("log"); ax.set_xlim(0.015, 12); ax.set_xticks([0.03, 0.1, 0.3, 1, 3, 10]); ax.set_xticklabels(["0.03", "0.1", "0.3", "1", "3", "10"], fontsize=6.6); ax.minorticks_off()
         ax.set_ylim(len(order) - 0.4, -0.6); ax.set_yticks(range(len(order)))
-        ax.set_yticklabels([r"($\it{S}$)-Crizotinib" if o == "(S)-Crizotinib" else o for o in order] if k == 0 else [], fontsize=6.8)
-        ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False); clean(ax)
+        ax.set_yticklabels([r"($\it{S}$)-Crizotinib" if o == "(S)-Crizotinib" else o for o in order], fontsize=6.6)
+        clean(ax); ax.spines["left"].set_visible(True); ax.tick_params(axis="y", length=2.5)
         nb = int((d.n < 1).sum()); eb = int((d.e < 1).sum())
-        ax.text(0.98, 0.995, f"Below vehicle\n(of 14 drugs):\n{nb} nearer\n{eb} endpoint", transform=ax.transAxes, ha="right", va="top", fontsize=6.2, color=GREY, linespacing=1.15)
+        ax.text(0.03, 0.01, f"Below vehicle\n(of 14 drugs):\n{nb} nearer\n{eb} endpoint", transform=ax.transAxes, ha="left", va="bottom", fontsize=6.2, color=GREY, linespacing=1.15)
         if k == 1: ax.set_xlabel("Mean MSE / vehicle MSE, geometric mean over preparations (log scale)")
     fig.legend(handles=[Line2D([], [], marker="o", ls="", mfc=TF, mec=TEAL, ms=4.5, label="Nearer anchors"),
                         Line2D([], [], marker="s", ls="", mfc=BF, mec=BRN, ms=4.5, label="Endpoint anchors"),
                         Line2D([], [], color=REF, ls="--", lw=0.9, label="Vehicle (no change)")],
-               loc="upper center", bbox_to_anchor=(0.6, 0.955), ncol=3, fontsize=7, columnspacing=1.4)
+               loc="upper center", bbox_to_anchor=(0.535, 0.955), ncol=3, fontsize=7, columnspacing=1.4)
     save_rgb(fig, "FigureS9.png")
 
 
@@ -178,7 +178,7 @@ def s10_robustness():
     fig = plt.figure(figsize=(FW, 6.2))
     # a: U2OS ratios by measure
     title(fig, 0.985, "a", "U2OS: error ratio under three error measures")
-    ax = fig.add_axes([0.2, 0.62, 0.3, 0.27])
+    ax = fig.add_axes([0.2, 0.62, 0.38, 0.27])
     meas = [("MSE (primary)", INK), ("MSE on log(1 + 10⁴x)", GREY), ("MSE without top 1% features", "white")]
     for i, m in enumerate(("cl", "am", "ll")):
         for j, (lab, c) in enumerate(meas):
@@ -195,10 +195,10 @@ def s10_robustness():
     hp = [Line2D([], [], marker=SH[b], ls="", color=INK, ms=3.6, label=f"Preparation {b}") for b in (1, 2, 3)]
     hm = [Line2D([], [], marker="o", ls="", mfc=c, mec=INK if c == "white" else c, ms=4, label=l) for l, c in meas]
     fig.legend(handles=[h for pair in zip(hp, hm) for h in pair],
-               loc="upper center", bbox_to_anchor=(0.36, 0.955), ncol=3, fontsize=6.6, columnspacing=1.0, handletextpad=0.3)
+               loc="upper center", bbox_to_anchor=(0.39, 0.955), ncol=3, fontsize=6.6, columnspacing=1.0, handletextpad=0.3)
     # b: U2OS correlations
-    title(fig, 0.985, "b", "Correlation of responses", x=0.69)
-    bx = fig.add_axes([0.74, 0.62, 0.23, 0.27])
+    title(fig, 0.985, "b", "Correlation of responses", x=0.635)
+    bx = fig.add_axes([0.685, 0.62, 0.285, 0.27])
     for i, m in enumerate(("cl", "am", "ll")):
         for j, (key, lab) in enumerate((("pearson", "Pearson"), ("spearman", "Spearman"))):
             y = i + (j - 0.5) * 0.36
@@ -214,7 +214,7 @@ def s10_robustness():
     bx.tick_params(axis="y", length=0); bx.spines["left"].set_visible(False); clean(bx); bx.set_xlabel("Mean correlation (P, Pearson; S, Spearman)", fontsize=7)
     # c: single-cell ratios by measure
     title(fig, 0.535, "c", "Single-cell: error ratio under three measures")
-    cx = fig.add_axes([0.2, 0.09, 0.3, 0.38])
+    cx = fig.add_axes([0.2, 0.09, 0.38, 0.38])
     rows = [(q, m) for q in ("0.1", "1") for m in ("am", "cl", "ll")]
     ys = [0, 1, 2, 3.5, 4.5, 5.5]
     for y, (q, m) in zip(ys, rows):
@@ -229,10 +229,10 @@ def s10_robustness():
     cx.set_ylim(6.0, -0.9); cx.set_yticks(ys); cx.set_yticklabels([RLAB[RS[m]] for q, m in rows])
     cx.tick_params(axis="y", length=0); cx.spines["left"].set_visible(False); clean(cx); cx.set_xlabel("Ratio, nearer/endpoint (log scale)")
     T = cx.get_yaxis_transform()
-    for yy, d in ((-0.7, "0.1 µM"), (2.8, "1 µM")): cx.text(-0.62, yy, d, transform=T, fontsize=7.5, fontweight="bold", color=INK, va="center")
+    for yy, d in ((-0.7, "0.1 µM"), (2.8, "1 µM")): cx.text(-0.49, yy, d, transform=T, fontsize=7.5, fontweight="bold", color=INK, va="center")
     # d: drug-only vs drug + cell-line resampling
-    title(fig, 0.535, "d", "Single-cell: resampling unit", x=0.69)
-    dx = fig.add_axes([0.74, 0.09, 0.23, 0.38])
+    title(fig, 0.535, "d", "Single-cell: resampling unit", x=0.635)
+    dx = fig.add_axes([0.685, 0.09, 0.285, 0.38])
     for y, (q, m) in zip(ys, rows):
         b = BS[np.isclose(BS.query_uM, float(q)) & (BS.rule == RS[m])].iloc[0]; t = R["sc"]["twoway"][f"{q}_{m}"]
         dx.plot([100 * b.red_lo, 100 * b.red_hi], [y - 0.15] * 2, color=TEAL, lw=1.6); dx.plot(100 * b.reduction, y - 0.15, "o", ms=3.8, color=TEAL)
@@ -298,7 +298,7 @@ def s12_drugs():
     order = list(np.exp(np.log(M).mean(1)).sort_values().index)
     M = M.reindex(order)
     fig = plt.figure(figsize=(FW, 4.6))
-    title(fig, 0.985, "a", "Error ratio for each drug, nearer/endpoint")
+    title(fig, 0.985, "a", "Error ratio for each drug, nearer/endpoint", x=0.09)
     ax = fig.add_axes([0.2, 0.2, 0.33, 0.66])
     norm = TwoSlopeNorm(vmin=-4.5, vcenter=0, vmax=1.5)
     Z = np.log2(M.values); ax.imshow(Z, cmap=DIV, norm=norm, aspect="auto")
